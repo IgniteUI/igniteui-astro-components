@@ -27,8 +27,6 @@ import DocsLayout from 'igniteui-astro-components/layouts/DocsLayout.astro';
 | `versions`        | `string[]`       | —              | Entries for the sub-header version selector. Hidden when omitted.                                             |
 | `selectedVersion` | `string`         | —              | Currently selected version (must match one of `versions`).                                                    |
 | `versionLabel`    | `string`         | `'Version'`    | `aria-label` of the sub-header version selector (not a visible label).                                        |
-| `showThemeToggle` | `boolean`        | `false`        | Forwarded to `DocsSubHeader`, which does not render a toggle; no effect today.                                |
-| `themeStorageKey` | `string`         | `'docs-theme'` | Forwarded to `DocsSubHeader` and unused; the layout's restore script reads the `'docs-theme'` key only.       |
 
 ## Slots
 
