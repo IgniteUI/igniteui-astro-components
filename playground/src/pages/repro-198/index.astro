@@ -1,0 +1,532 @@
+---
+// LOCAL REPRO ONLY — not part of any PR. Issue #198 / PR #199.
+// Served at /repro-198. Each case renders a real <Sample> whose demo
+// (/repro-198/demo) opens an Ignite UI popup on load and reports its state.
+import { execSync } from 'node:child_process';
+import DocsLayout from '../../../../src/layouts/DocsLayout/DocsLayout.astro';
+import DocsSidebar from '../../../../src/components/DocsSidebar/DocsSidebar.astro';
+import SampleWidget from '../../../../src/components/mdx/Sample/Sample.astro';
+import { SITE_TITLE, SIDEBAR } from '../../site-config';
+
+const slug = 'repro-198';
+
+// Which code is running: re-read on every request in dev, so a branch switch
+// shows up on reload.
+const git = (cmd: string): string => {
+  try {
+    return execSync(`git ${cmd}`, { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return '?';
+  }
+};
+const branch = git('rev-parse --abbrev-ref HEAD');
+const commit = git('rev-parse --short HEAD');
+
+// A second origin for the cross-origin case: the same dev server under the other
+// loopback name (localhost <-> 127.0.0.1).
+const altHost = Astro.url.hostname === '127.0.0.1' ? 'localhost' : '127.0.0.1';
+const crossOrigin = `${Astro.url.protocol}//${altHost}:${Astro.url.port || 4567}`;
+
+const demo = (c: string) => `/repro-198/demo?c=${c}`;
+
+interface Case {
+  id: string;
+  title: string;
+  covers: string;
+  props: Record<string, unknown>;
+  /** What a click on the empty area should do once the fix is in. */
+  fixed: 'closes' | 'stays-open';
+  hint?: string;
+  /** Review finding this case checks: the popup is expected to stay open with PR #199. */
+  finding?: string;
+}
+
+const cases: Case[] = [
+  {
+    id: 'issue',
+    title: '1. The reported case: Color Picker, widget chrome, centered',
+    covers: `Mirrors the live Web Components Color Picker "States" sample: default
+      <code>chrome="widget"</code>, <code>position="center"</code>, no spacing,
+      <code>height={585}</code>. The iframe gets 65% of the area on each axis.`,
+    props: { src: demo('color-picker'), alt: 'Color Picker', position: 'center', height: 585 },
+    fixed: 'closes',
+  },
+  {
+    id: 'demo-chrome',
+    title: '2. Select, chrome="demo", centered, spacing md',
+    covers: `Slack from <code>position="center"</code> plus the 16px padding ring.`,
+    props: {
+      src: demo('select'),
+      alt: 'Select',
+      chrome: 'demo',
+      position: 'center',
+      spacing: 'md',
+      noBorder: false,
+      height: 520,
+    },
+    fixed: 'closes',
+  },
+  {
+    id: 'bare',
+    title: '3. Date Picker, chrome="bare", centered, spacing lg',
+    covers: `The bare container: iframe rendered with <code>src</code> directly, no lazy load.`,
+    props: {
+      src: demo('date-picker'),
+      alt: 'Date Picker',
+      chrome: 'bare',
+      position: 'center',
+      spacing: 'lg',
+      noBorder: false,
+      height: 640,
+    },
+    fixed: 'closes',
+  },
+  {
+    id: 'spacing-only',
+    title: '4. Dropdown, chrome="bare", spacing lg, no position',
+    covers: `No centering: the only empty area is the 32px padding ring around the iframe.`,
+    props: {
+      src: demo('dropdown'),
+      alt: 'Dropdown',
+      chrome: 'bare',
+      spacing: 'lg',
+      noBorder: false,
+      height: 380,
+    },
+    fixed: 'closes',
+    hint: 'Click in the 32px striped ring around the iframe.',
+  },
+  {
+    id: 'fit-content',
+    title: '5. In-flow popup, chrome="bare", fitContent, centered',
+    covers: `A centered <code>fitContent</code> frame shrink-wraps the measured content width, so
+      the area beside it is empty. (An in-flow popup, because fitContent measures the body and an
+      overlay popup would be clipped.) Same setup as the PR's own playground example.`,
+    props: {
+      src: demo('custom'),
+      alt: 'Custom popup',
+      chrome: 'bare',
+      fitContent: true,
+      position: 'center',
+      spacing: 'md',
+      noBorder: false,
+    },
+    fixed: 'closes',
+  },
+  {
+    id: 'resizable',
+    title: '6. Combo, chrome="demo", resizable, centered',
+    covers: `Drag the handle to make the frame narrower, then click beside it. The handle and the
+      frame are children of the container and must <em>not</em> forward.`,
+    props: {
+      src: demo('combo'),
+      alt: 'Combo',
+      chrome: 'demo',
+      position: 'center',
+      resizable: true,
+      noBorder: false,
+      height: 520,
+    },
+    fixed: 'closes',
+    hint: 'Grabbing the resize handle must not close the popup by itself.',
+  },
+  {
+    id: 'cross-origin',
+    title: '7. Cross-origin demo (known limit)',
+    covers: `The same Color Picker served from <code>${crossOrigin}</code>. The host cannot
+      dispatch into another origin, so the PR leaves this case as it is: the popup stays open,
+      and no error is thrown.`,
+    props: {
+      src: `${crossOrigin}${demo('color-picker')}`,
+      alt: 'Color Picker (cross-origin)',
+      chrome: 'demo',
+      position: 'center',
+      noBorder: false,
+      height: 585,
+    },
+    fixed: 'stays-open',
+  },
+  {
+    id: 'f1-body',
+    title: 'F1. Demo that listens for outside clicks on <body>',
+    covers: `The popup closes from <code>document.body.addEventListener('click', …, true)</code>,
+      the way Angular CDK's overlay dispatcher listens.`,
+    props: {
+      src: demo('body'),
+      alt: 'Body listener',
+      chrome: 'bare',
+      position: 'center',
+      spacing: 'md',
+      noBorder: false,
+      height: 300,
+    },
+    fixed: 'closes',
+    finding: 'F1',
+  },
+  {
+    id: 'f2-header',
+    title: 'F2. chrome="bare" fullscreenBtn: the full-screen bar',
+    covers: `Click the empty left part of the bar under the iframe (not the full-screen button).`,
+    props: {
+      src: demo('custom'),
+      alt: 'Full-screen bar',
+      chrome: 'bare',
+      fullscreenBtn: true,
+      position: 'center',
+      spacing: 'md',
+      noBorder: false,
+      height: 300,
+    },
+    fixed: 'closes',
+    finding: 'F2',
+  },
+  {
+    id: 'f4-rect',
+    title: 'F4. Demo that checks the press point against the popup rect',
+    covers: `The popup closes when <code>clientX/clientY</code> fall outside its wrapper's rect.
+      The wrapper starts at the demo's top-left, like the PR's own mock demo.`,
+    props: {
+      src: demo('rect'),
+      alt: 'Rect check',
+      chrome: 'bare',
+      position: 'center',
+      spacing: 'md',
+      noBorder: false,
+      height: 300,
+    },
+    fixed: 'closes',
+    finding: 'F4',
+  },
+  {
+    id: 'f5-mousedown',
+    title: 'F5. Demo that closes on mousedown',
+    covers: `The popup closes from <code>document.addEventListener('mousedown', …)</code>.`,
+    props: {
+      src: demo('mousedown'),
+      alt: 'Mousedown',
+      chrome: 'bare',
+      position: 'center',
+      spacing: 'md',
+      noBorder: false,
+      height: 300,
+    },
+    fixed: 'closes',
+    finding: 'F5',
+  },
+];
+
+const snippet = (props: Record<string, unknown>): string =>
+  '<Sample ' +
+  Object.entries(props)
+    .map(([k, v]) =>
+      v === true ? k : typeof v === 'string' ? `${k}="${v}"` : `${k}={${JSON.stringify(v)}}`,
+    )
+    .join(' ') +
+  ' />';
+---
+
+<DocsLayout title="Repro #198" siteTitle={SITE_TITLE} hasSidebar currentSlug={slug}>
+  <DocsSidebar slot="sidebar" items={SIDEBAR} currentSlug={slug} />
+
+  <h1>Repro: clicks beside a centered sample (#198)</h1>
+
+  <div class="repro-banner">
+    <div>
+      Running <code>{branch}</code> @ <code>{commit}</code> · click forwarding (PR #199):
+      <strong id="repro-fwd">checking…</strong>
+    </div>
+    <label>
+      <input type="checkbox" id="repro-hl" checked /> Stripe the empty sample area
+    </label>
+  </div>
+
+  <p>
+    Each demo opens an Ignite UI popup on load. <strong>Red stripes</strong> mark the empty part of
+    the sample area: the <code>.igd-sample-container</code> outside the iframe. A
+    <strong>blue dashed</strong> outline marks the iframe. Blue stripes would mark any part of
+    <code>.igd-sample-frame</code> that the iframe does not cover (there should be none).
+  </p>
+  <ol>
+    <li>
+      Wait for the status line under a case to say <em>Popup: OPEN</em>.
+    </li>
+    <li>
+      Click on the red stripes beside the iframe. On <code>master</code> the popup stays open and
+      the demo receives nothing (the bug). With PR #199 the popup closes and the demo receives a
+      synthetic <code>pointerdown</code> + <code>click</code> on <code>&lt;html&gt;</code>.
+    </li>
+    <li>
+      Control: click inside the iframe, away from the popup. It closes on both branches (a trusted
+      click in the demo).
+    </li>
+    <li>
+      Use <em>Reopen popup</em> to try again.
+    </li>
+  </ol>
+
+  <div class="repro-198 repro-198--hl" id="repro-root">
+    {cases.map((c) => (
+      <section class="repro-case" data-case={c.id} data-fixed={c.fixed} data-finding={c.finding}>
+        <h2 id={`case-${c.id}`}>{c.title}</h2>
+        <p set:html={c.covers} />
+        <pre class="repro-snippet">
+            <code>{snippet(c.props)}</code>
+          </pre>
+        <p class="repro-expect">
+          Expected on <code>master</code>: <strong>stays open</strong>. Expected with the fix:{' '}
+          <strong>
+            {c.fixed === 'closes' ? 'closes' : 'stays open (cross-origin, unchanged)'}
+          </strong>
+          .{c.hint && <span> {c.hint}</span>}
+        </p>
+        <div class="repro-sample">
+          <SampleWidget {...(c.props as any)} />
+        </div>
+        <div class="repro-status" aria-live="polite">
+          <div class="repro-status__row">
+            <span data-role="state" class="repro-pill">
+              Popup: waiting for the demo…
+            </span>
+            <button type="button" data-role="reopen">
+              Reopen popup
+            </button>
+          </div>
+          <div data-role="verdict" class="repro-verdict" />
+          <div>
+            Your last click on the docs page: <span data-role="host-click">none yet</span>
+          </div>
+          <div>
+            Last events the demo received: <span data-role="seen">none</span>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+</DocsLayout>
+
+<style is:global>
+  .repro-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    margin-block: 16px;
+    border: 1px solid var(--ig-gray-300);
+    border-radius: 6px;
+    background: var(--igd-layout-sections-bg);
+  }
+  #repro-fwd[data-on='true'] {
+    color: #15803d;
+  }
+  #repro-fwd[data-on='false'] {
+    color: #b91c1c;
+  }
+  .repro-case {
+    margin-block-end: 48px;
+  }
+  .repro-snippet {
+    white-space: pre-wrap;
+    font-size: 12px;
+  }
+  .repro-expect span {
+    color: var(--ig-gray-700);
+  }
+  .repro-198--hl .igd-sample-container {
+    background-color: #fff !important;
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgb(239 68 68 / 22%) 0 6px,
+      transparent 6px 14px
+    ) !important;
+  }
+  .repro-198--hl .igd-sample-frame {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(37 99 235 / 30%) 0 6px,
+      transparent 6px 14px
+    );
+  }
+  .repro-198--hl .igd-sample-container iframe {
+    background: #fff;
+    outline: 2px dashed #2563eb;
+    outline-offset: -2px;
+  }
+  .repro-status {
+    display: grid;
+    gap: 6px;
+    margin-block-start: -12px;
+    padding: 12px 16px;
+    border: 1px solid var(--ig-gray-300);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .repro-status__row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .repro-pill {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--ig-gray-200);
+  }
+  .repro-pill[data-open='true'] {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .repro-pill[data-open='false'] {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .repro-verdict:empty {
+    display: none;
+  }
+  .repro-verdict {
+    font-weight: 600;
+  }
+  .repro-verdict[data-kind='bug'] {
+    color: #b91c1c;
+  }
+  .repro-verdict[data-kind='ok'] {
+    color: #15803d;
+  }
+  .repro-verdict[data-kind='expected'] {
+    color: #1d4ed8;
+  }
+  .repro-verdict[data-kind='miss'] {
+    color: #a16207;
+  }
+</style>
+
+<script>
+  type Seen = {
+    type: string;
+    trusted: boolean;
+    target: string;
+    x: number;
+    y: number;
+    pointerType?: string;
+  };
+  type State = { type: 'repro-198-state'; kind: string; open: boolean; seen: Seen[] };
+
+  const states = new WeakMap<HTMLElement, State>();
+
+  const cardOf = (source: MessageEventSource | null): HTMLElement | undefined =>
+    [...document.querySelectorAll<HTMLElement>('.repro-case')].find(
+      (card) => card.querySelector('iframe')?.contentWindow === source,
+    );
+
+  const role = (card: HTMLElement, name: string) =>
+    card.querySelector<HTMLElement>(`[data-role="${name}"]`)!;
+
+  const describeSeen = (s: Seen): string =>
+    `${s.type}${s.pointerType ? `/${s.pointerType}` : ''} (${s.trusted ? 'trusted' : 'synthetic, isTrusted=false'}) on <${s.target}> at ${s.x},${s.y}`;
+
+  function render(card: HTMLElement, state: State): void {
+    const pill = role(card, 'state');
+    pill.dataset.open = String(state.open);
+    pill.textContent = state.open ? 'Popup: OPEN' : 'Popup: closed';
+    role(card, 'seen').textContent = state.seen.length
+      ? state.seen.slice(-4).map(describeSeen).join('  →  ')
+      : 'none';
+  }
+
+  window.addEventListener('message', (event) => {
+    const data = event.data as State;
+    if (data?.type !== 'repro-198-state') return;
+    const card = cardOf(event.source);
+    if (!card) return;
+    states.set(card, data);
+    render(card, data);
+  });
+
+  function describeTarget(el: Element): string {
+    const cls = [...el.classList].find((c) => c.startsWith('igd-')) ?? el.tagName.toLowerCase();
+    return `.${cls}`;
+  }
+
+  function init(): void {
+    const root = document.getElementById('repro-root');
+    if (!root || root.dataset.wired) return;
+    root.dataset.wired = 'true';
+
+    document.getElementById('repro-hl')?.addEventListener('change', (e) => {
+      root.classList.toggle('repro-198--hl', (e.target as HTMLInputElement).checked);
+    });
+
+    root.querySelectorAll<HTMLElement>('.repro-case').forEach((card) => {
+      const container = card.querySelector<HTMLElement>('.igd-sample-container')!;
+      const iframe = card.querySelector('iframe');
+      const ping = () => iframe?.contentWindow?.postMessage({ type: 'repro-198-ping' }, '*');
+      ping();
+      iframe?.addEventListener('load', () => setTimeout(ping, 500));
+
+      role(card, 'reopen').addEventListener('click', () => {
+        role(card, 'verdict').textContent = '';
+        card.querySelector('iframe')?.contentWindow?.postMessage({ type: 'repro-198-reopen' }, '*');
+      });
+
+      // Record where on the docs page the click landed, then judge the outcome
+      // once the demo has had time to react and report.
+      card.querySelector('.repro-sample')!.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target as Element;
+          // F2: the empty part of the full-screen bar counts as the sample area too.
+          const onEmptyArea =
+            target === container ||
+            (target.parentElement === container &&
+              target.classList.contains('igd-code-view__header-actions'));
+          role(card, 'host-click').textContent = onEmptyArea
+            ? `${describeTarget(target)} (the empty sample area)`
+            : `${describeTarget(target)} (not the empty area)`;
+          const verdict = role(card, 'verdict');
+          if (!onEmptyArea) {
+            verdict.dataset.kind = 'miss';
+            verdict.textContent = 'That click was not on the empty area; click on the red stripes.';
+            return;
+          }
+          const wasOpen = states.get(card)?.open;
+          setTimeout(() => {
+            const state = states.get(card);
+            if (!wasOpen) {
+              verdict.dataset.kind = 'miss';
+              verdict.textContent = 'The popup was not open. Reopen it and click again.';
+            } else if (state && !state.open) {
+              verdict.dataset.kind = 'ok';
+              verdict.textContent = '✓ Closed: the click beside the iframe reached the demo.';
+            } else if (card.dataset.finding) {
+              verdict.dataset.kind = 'bug';
+              verdict.textContent = `✗ Stayed open: reproduces finding ${card.dataset.finding}.`;
+            } else if (card.dataset.fixed === 'stays-open') {
+              verdict.dataset.kind = 'expected';
+              verdict.textContent =
+                '• Stayed open: expected for a cross-origin demo (the host cannot reach it).';
+            } else {
+              verdict.dataset.kind = 'bug';
+              verdict.textContent =
+                '✗ Stayed open: the click beside the iframe never reached the demo (bug #198).';
+            }
+          }, 600);
+        },
+        { capture: true },
+      );
+    });
+
+    // PR #199 marks each container it wires; master has no such marker.
+    setTimeout(() => {
+      const fwd = document.getElementById('repro-fwd')!;
+      const on =
+        root.querySelector<HTMLElement>('.igd-sample-container')?.dataset.clickForwardingWired;
+      fwd.dataset.on = String(Boolean(on));
+      fwd.textContent = on ? 'present (PR #199 code is running)' : 'not present (master behaviour)';
+    }, 300);
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

@@ -282,7 +282,8 @@ test('a demo that never posts igd-sample-pending loses the indicator on load, as
 });
 
 test('a demo that posts igd-sample-pending keeps the indicator past load until igd-sample-ready', async () => {
-  const { dom, iframes, posted, postFromDemo, fireLoad } = await renderLoadingWidgets(2);
+  const { dom, iframes, posted, postFromDemo, fireLoad, timers, warnings } =
+    await renderLoadingWidgets(2);
   try {
     const [first, second] = iframes;
     assert.equal(second.getAttribute('src'), null, 'the second demo waits in the queue');
@@ -304,13 +305,20 @@ test('a demo that posts igd-sample-pending keeps the indicator past load until i
 
     postFromDemo(first, { type: 'igd-sample-ready' });
     assertLoading(first, false);
+
+    // The fallback that was waiting for `ready` does nothing now.
+    assert.equal(timers.length, 1);
+    timers[0].callback();
+    assert.deepEqual(posted[0], [{ type: 'igd-sample-pending-ack', targetOrigin: DEMO_ORIGIN }]);
+    assert.deepEqual(warnings, []);
   } finally {
     dom.window.close();
   }
 });
 
-test('the indicator goes anyway when a pending demo never posts igd-sample-ready', async () => {
-  const { dom, iframes, postFromDemo, fireLoad, timers, warnings } = await renderLoadingWidgets(1);
+test('a pending demo that never posts igd-sample-ready is released to show its own indicator', async () => {
+  const { dom, iframes, posted, postFromDemo, fireLoad, timers, warnings } =
+    await renderLoadingWidgets(1);
   try {
     const [iframe] = iframes;
     postFromDemo(iframe, { type: 'igd-sample-pending' });
@@ -321,6 +329,10 @@ test('the indicator goes anyway when a pending demo never posts igd-sample-ready
     assert.ok(timers[0].ms >= 10_000 && timers[0].ms <= 15_000, `fallback after ${timers[0].ms}ms`);
     timers[0].callback();
     assertLoading(iframe, false);
+    assert.deepEqual(posted[0], [
+      { type: 'igd-sample-pending-ack', targetOrigin: DEMO_ORIGIN },
+      { type: 'igd-sample-pending-release', targetOrigin: DEMO_ORIGIN },
+    ]);
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /igd-sample-ready/);
   } finally {

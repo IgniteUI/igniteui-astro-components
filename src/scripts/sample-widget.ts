@@ -904,10 +904,14 @@ function initFitContentIframes(): void {
  *      The demo hides its own indicator only once it gets that answer.
  *   3. Once rendered: parent.postMessage({ type: 'igd-sample-ready' }, hostOrigin)
  *      and the widget hides its indicator.
+ *   4. No `ready` within SAMPLE_READY_TIMEOUT_MS of `load`: the widget posts
+ *      { type: 'igd-sample-pending-release' } into the iframe and hides its
+ *      indicator anyway. The demo shows its own again until it renders.
  * A demo that never posts `pending` loses the indicator on `load`, as before.
  */
 const SAMPLE_PENDING_MESSAGE = 'igd-sample-pending';
 const SAMPLE_PENDING_ACK_MESSAGE = 'igd-sample-pending-ack';
+const SAMPLE_PENDING_RELEASE_MESSAGE = 'igd-sample-pending-release';
 const SAMPLE_READY_MESSAGE = 'igd-sample-ready';
 
 /** How long after `load` a pending demo has to post `ready` before the indicator goes anyway. */
@@ -934,11 +938,15 @@ function finishSampleLoadingOnLoad(iframe: HTMLIFrameElement, samplePane: HTMLEl
     return;
   }
   setTimeout(() => {
-    if (!iframe.dataset.samplePending) return; // `ready` arrived in time
+    const demoOrigin = iframe.dataset.samplePending;
+    if (!demoOrigin) return; // `ready` arrived in time
     console.warn(
       `[sample-widget] "${iframe.src}" posted '${SAMPLE_PENDING_MESSAGE}' but no '${SAMPLE_READY_MESSAGE}' ` +
         `within ${SAMPLE_READY_TIMEOUT_MS / 1000}s of loading; hiding the loading indicator anyway.`,
     );
+    // The demo hid its own indicator for ours; without this it would show an
+    // empty frame until it renders.
+    iframe.contentWindow?.postMessage({ type: SAMPLE_PENDING_RELEASE_MESSAGE }, demoOrigin);
     finishSampleLoading(iframe, samplePane);
   }, SAMPLE_READY_TIMEOUT_MS);
 }
@@ -960,7 +968,8 @@ function bindHandoffMessages(): void {
       finishSampleLoading(iframe, samplePane);
     } else if (samplePane.classList.contains('loading')) {
       // Too late once the indicator is gone: without the answer, the demo keeps its own.
-      iframe.dataset.samplePending = 'true';
+      // Holds the demo's origin, for the release should `ready` never come.
+      iframe.dataset.samplePending = e.origin;
       (e.source as Window).postMessage({ type: SAMPLE_PENDING_ACK_MESSAGE }, e.origin);
     }
   });
