@@ -716,6 +716,14 @@ const FIT_CONTENT_ENABLE_MESSAGE = 'igd-sample-fit';
 let _fitContentMessageBound = false;
 
 /**
+ * The document of each fit-content iframe that has reported its own size.
+ * Keyed by document, not set on the iframe, so that navigating the iframe to
+ * a page that does not report resumes direct measurement. A report that
+ * arrives before the new page's load event is already from the new document.
+ */
+const _reportingDocuments = new WeakMap<HTMLIFrameElement, Document | null>();
+
+/**
  * Apply a measured content size to a fit-content iframe. The size goes on the
  * iframe itself; the container has `height: auto` in fit-content mode, so it
  * grows around the iframe (including any `spacing` padding). Width is only
@@ -786,6 +794,9 @@ function bindFitContentMessages(): void {
       .querySelectorAll<HTMLIFrameElement>('.igd-sample-container[data-fit-content] iframe')
       .forEach((iframe) => {
         if (iframe.contentWindow !== e.source) return;
+        // A demo that reports its own size knows it best. Direct measurement
+        // of this same-origin document stops from here on (see wireFitContent).
+        _reportingDocuments.set(iframe, iframe.contentDocument);
         // Width only matters when the host aligns the iframe
         // horizontally (position → data-justify); otherwise the iframe
         // stays full-width and a reported width is ignored. Resizable
@@ -807,6 +818,12 @@ function bindFitContentMessages(): void {
  * in sync with a ResizeObserver on their <body>. Cross-origin demos can't be
  * read, so they must post their height (see FIT_CONTENT_MESSAGE).
  *
+ * A same-origin demo that also posts its height is sized by its messages
+ * alone. Its page may fill the iframe (`html, body { height: 100% }`), and
+ * then the direct measurement only echoes the iframe height back. Both paths
+ * writing the height race: a stale echo can land after the demo's last
+ * report and leave the iframe cut off.
+ *
  * The `height` prop is only the placeholder/fallback in fit-content mode —
  * once a size is measured/reported, the content dictates it. Measurement uses
  * the html/body offset heights (not the document scrollHeight, which is
@@ -825,6 +842,7 @@ function wireFitContent(iframe: HTMLIFrameElement): void {
       const doc = iframe.contentDocument;
       const body = doc?.body;
       if (!body) return; // cross-origin — rely on postMessage instead
+      if (_reportingDocuments.get(iframe) === doc) return; // the demo reports its own size
       setFitSize(iframe, {
         height: Math.max(doc!.documentElement.offsetHeight, body.offsetHeight, body.scrollHeight),
         width: measureContentWidth(iframe, body),
@@ -1048,6 +1066,56 @@ function initResizableSamples(): void {
     .forEach(wireResizable);
 }
 
+// ─── Click forwarding ───────────────────────────────────────────────────────────
+
+/**
+ * Forwards a `pointerdown` or `click` on the container's empty area to a
+ * same-origin demo's `<html>` element.
+ */
+function wireClickForwarding(container: HTMLElement): void {
+  if (container.dataset.clickForwardingWired) return;
+  container.dataset.clickForwardingWired = 'true';
+
+  const forward = (event: MouseEvent): void => {
+    if (event.target !== container) return;
+    const iframe = container.querySelector('iframe');
+    let doc: Document | null = null;
+    try {
+      doc = iframe?.contentDocument ?? null;
+    } catch {
+      // A cross-origin demo cannot be reached.
+    }
+    const win = iframe?.contentWindow as (Window & typeof globalThis) | null | undefined;
+    if (!doc?.documentElement || !win) return;
+
+    const init = {
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+      view: win,
+      button: event.button,
+      buttons: event.buttons,
+    };
+    doc.documentElement.dispatchEvent(
+      event.type === 'pointerdown'
+        ? new win.PointerEvent('pointerdown', {
+            ...init,
+            pointerId: 1,
+            pointerType: 'mouse',
+            isPrimary: true,
+          })
+        : new win.MouseEvent('click', init),
+    );
+  };
+
+  container.addEventListener('pointerdown', forward);
+  container.addEventListener('click', forward);
+}
+
+function initClickForwarding(): void {
+  document.querySelectorAll<HTMLElement>('.igd-sample-container').forEach(wireClickForwarding);
+}
+
 // ─── Entry Point ──────────────────────────────────────────────────────────────
 
 /**
@@ -1065,6 +1133,9 @@ export function initSampleWidgets(): void {
 
   // Wire resizable samples so their drag handle / arrow keys work immediately.
   initResizableSamples();
+
+  // Forward clicks on the empty sample area to same-origin demos.
+  initClickForwarding();
 
   // Listen before any iframe starts loading: a demo's `pending` arrives early.
   bindHandoffMessages();

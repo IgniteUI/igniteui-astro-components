@@ -182,6 +182,227 @@ test('chrome="demo" loads the iframe and moves only the theme picker into the fo
   }
 });
 
+// A same-origin fitContent demo whose page fills the iframe (html, body
+// { height: 100% }) and that also posts its own height. Measuring its body
+// only echoes the iframe height back, so once the demo reports, a later
+// ResizeObserver tick must not overwrite the reported height. A page that
+// does not report is measured directly, including one the iframe navigates
+// to after a reporting demo.
+const fitScenarios = {
+  reports: 'that reports its size keeps the reported height',
+  direct: 'without reports is measured directly',
+  navigates: 'is measured directly again after navigating away from a reporting demo',
+};
+for (const [scenario, title] of Object.entries(fitScenarios)) {
+  test(`fitContent same-origin demo ${title}`, async () => {
+    const dom = new JSDOM(
+      `<div class="igd-sample-container igd-sample-container--fit-content" data-fit-content="true">
+        <div class="igd-sample-frame"><iframe style="width: 100%; height: 50px;"></iframe></div>
+      </div>`,
+      {
+        url: 'https://staging.example.com/products/docs/',
+        runScripts: 'outside-only',
+        pretendToBeVisual: true,
+      },
+    );
+    try {
+      const observers = [];
+      const context = dom.getInternalVMContext();
+      context.exports = {};
+      context.require = (name) => {
+        if (name === 'igniteui-webcomponents') return new Proxy({}, { get: () => () => {} });
+        if (name === './icon-registry' || name.endsWith('?raw')) return {};
+        if (name === './copy-status') return { announceCopyStatus() {}, clearCopyStatus() {} };
+        if (name === '../lib/ultimate-ui-platforms') return platformsModule.exports;
+        if (name === '../code-theme') return { igCodeTheme: { name: 'ig-dark' } };
+        if (name === 'shiki') return { createHighlighter: async () => ({}) };
+        throw new Error(`Unexpected dependency: ${name}`);
+      };
+      context.ResizeObserver = class {
+        constructor(callback) {
+          this.callback = callback;
+          observers.push(this);
+        }
+        observe() {}
+        disconnect() {}
+      };
+      context.requestIdleCallback = (callback) => callback();
+      vm.runInContext(script, context);
+      context.exports.initSampleWidgets();
+
+      const iframe = dom.window.document.querySelector('iframe');
+      let inner = iframe.contentDocument;
+      // The demo page fills the iframe: every direct measurement is the
+      // iframe's current (stale) height, never the demo's.
+      const measureAs = (get) => {
+        for (const [el, prop] of [
+          [inner.documentElement, 'offsetHeight'],
+          [inner.body, 'offsetHeight'],
+          [inner.body, 'scrollHeight'],
+        ])
+          Object.defineProperty(el, prop, { get, configurable: true });
+      };
+      measureAs(() => parseFloat(iframe.style.height));
+      iframe.dispatchEvent(new dom.window.Event('load'));
+      assert.equal(observers.length, 1, 'the same-origin body is observed');
+
+      const report = (height) =>
+        dom.window.dispatchEvent(
+          new dom.window.MessageEvent('message', {
+            data: { type: 'igd-sample-height', height },
+            source: iframe.contentWindow,
+          }),
+        );
+
+      if (scenario === 'reports') {
+        const stale = iframe.style.height;
+        report(1224);
+        assert.equal(iframe.style.height, '1224px');
+        // The ResizeObserver tick that raced the report: the echo it would
+        // write is the height before the report.
+        measureAs(() => parseFloat(stale));
+        observers[0].callback();
+        assert.equal(iframe.style.height, '1224px', 'a stale echo does not cut the demo off');
+      } else if (scenario === 'direct') {
+        measureAs(() => 421);
+        observers[0].callback();
+        assert.equal(iframe.style.height, '421px');
+      } else {
+        report(1224);
+        assert.equal(iframe.style.height, '1224px');
+        // The iframe navigates to a same-origin page that never reports.
+        const loaded = new Promise((resolve) =>
+          iframe.addEventListener('load', resolve, { once: true }),
+        );
+        iframe.setAttribute('src', 'about:blank');
+        await loaded;
+        assert.notEqual(iframe.contentDocument, inner, 'the iframe has a new document');
+        inner = iframe.contentDocument;
+        measureAs(() => 421);
+        observers.at(-1).callback();
+        assert.equal(iframe.style.height, '421px', 'the new page is measured, not frozen');
+      }
+    } finally {
+      dom.window.close();
+    }
+  });
+}
+
+// Loads the widget over a centered bare sample and returns the DOM and its parts.
+const setupCenteredSample = (resizable = false) => {
+  const dom = new JSDOM(
+    `<div class="igd-sample-container" data-justify="center" data-valign="center" data-spacing="md"
+      ${resizable ? 'data-resizable="true"' : ''}>
+      <div class="igd-sample-frame"><iframe style="width: 65%; height: 50px;"></iframe>
+        ${resizable ? '<div class="igd-sample-resize-handle" aria-hidden="true"></div>' : ''}
+      </div>
+    </div>`,
+    {
+      url: 'https://staging.example.com/products/docs/',
+      runScripts: 'outside-only',
+      pretendToBeVisual: true,
+    },
+  );
+  const context = dom.getInternalVMContext();
+  context.exports = {};
+  context.require = (name) => {
+    if (name === 'igniteui-webcomponents') return new Proxy({}, { get: () => () => {} });
+    if (name === './icon-registry' || name.endsWith('?raw')) return {};
+    if (name === './copy-status') return { announceCopyStatus() {}, clearCopyStatus() {} };
+    if (name === '../lib/ultimate-ui-platforms') return platformsModule.exports;
+    if (name === '../code-theme') return { igCodeTheme: { name: 'ig-dark' } };
+    if (name === 'shiki') return { createHighlighter: async () => ({}) };
+    throw new Error(`Unexpected dependency: ${name}`);
+  };
+  context.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+  };
+  context.requestIdleCallback = (callback) => callback();
+  vm.runInContext(script, context);
+  context.exports.initSampleWidgets();
+  const doc = dom.window.document;
+  return {
+    dom,
+    container: doc.querySelector('.igd-sample-container'),
+    frame: doc.querySelector('.igd-sample-frame'),
+    iframe: doc.querySelector('iframe'),
+  };
+};
+
+// Builds a bubbling pointerdown or click with the window's own event classes.
+const pointerEventOf = (window, type, init = {}) => {
+  const EventClass = type === 'pointerdown' ? window.PointerEvent : window.MouseEvent;
+  return new EventClass(type, { bubbles: true, composed: true, ...init });
+};
+
+for (const type of ['click', 'pointerdown']) {
+  test(`forwards a ${type} on the empty sample area to a same-origin demo`, () => {
+    const { dom, container, iframe } = setupCenteredSample();
+    try {
+      const inner = iframe.contentDocument;
+      const received = [];
+      inner.addEventListener(type, (event) => received.push(event));
+      container.dispatchEvent(pointerEventOf(dom.window, type));
+      assert.equal(received.length, 1, 'the demo document receives one event');
+      assert.equal(received[0].type, type);
+      assert.equal(received[0].target, inner.documentElement);
+    } finally {
+      dom.window.close();
+    }
+  });
+}
+
+test('does not forward a click on the frame or the resize handle', () => {
+  const { dom, frame, iframe } = setupCenteredSample(true);
+  try {
+    const received = [];
+    iframe.contentDocument.addEventListener('click', (event) => received.push(event));
+    frame.dispatchEvent(pointerEventOf(dom.window, 'click'));
+    frame
+      .querySelector('.igd-sample-resize-handle')
+      .dispatchEvent(pointerEventOf(dom.window, 'click'));
+    assert.equal(received.length, 0, 'the demo document receives nothing');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('keeps the pressed button on a forwarded pointerdown', () => {
+  const { dom, container, iframe } = setupCenteredSample();
+  try {
+    const received = [];
+    iframe.contentDocument.addEventListener('pointerdown', (event) => received.push(event));
+    container.dispatchEvent(pointerEventOf(dom.window, 'pointerdown', { button: 2, buttons: 2 }));
+    assert.equal(received.length, 1);
+    assert.equal(received[0].button, 2);
+    assert.equal(received[0].buttons, 2);
+  } finally {
+    dom.window.close();
+  }
+});
+
+const crossOriginDocuments = {
+  'that has no document': () => null,
+  'whose document throws': (window) => {
+    throw new window.DOMException('Blocked a frame', 'SecurityError');
+  },
+};
+for (const [title, contentDocument] of Object.entries(crossOriginDocuments)) {
+  test(`ignores a click on the empty area of a cross-origin sample ${title}`, () => {
+    const { dom, container, iframe } = setupCenteredSample();
+    try {
+      const errors = [];
+      dom.window.addEventListener('error', (event) => errors.push(event.message));
+      Object.defineProperty(iframe, 'contentDocument', { get: () => contentDocument(dom.window) });
+      container.dispatchEvent(pointerEventOf(dom.window, 'click'));
+      assert.deepEqual(errors, [], 'the listener raises no error');
+    } finally {
+      dom.window.close();
+    }
+  });
+}
+
 // ─── Loading hand-off ───────────────────────────────────────────────────────────
 
 const DEMO_ORIGIN = 'https://demo.example.com';
