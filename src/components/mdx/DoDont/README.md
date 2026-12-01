@@ -4,7 +4,7 @@ Renders a side-by-side "Do" / "Don't" pair of component screenshots. Each panel 
 
 The frame supplies the padding around each screenshot, so the source images stay bare crops with no baked-in margin, and it centers anything smaller than its content box rather than blowing it up to fill. Panels share a subgrid, so every frame is as tall as the tallest screenshot in the row and the captions start on a common baseline.
 
-The block is always 100% of its container and stacks into one column as soon as a panel would fall below `--igd-dodont-min-panel-width`, so it responds to the space it is given rather than to the viewport.
+The block is always 100% of its container and stacks into one column as soon as a panel would fall below `--igd-dodont-min-panel-width`, so it responds to the space it is given rather than to the viewport. By default the screenshots shrink from 360px to 290px before that happens, so two panels fit in a 686px block.
 
 ## Import
 
@@ -113,7 +113,7 @@ The component reads these tokens but never sets them — its defaults are fallba
 | Property                       | Purpose                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------ |
 | `--igd-dodont-gap`             | Gap between the panels and between a frame and its caption               |
-| `--igd-dodont-min-panel-width` | Width below which the panels stack into one column                       |
+| `--igd-dodont-min-panel-width` | Width below which the panels stack into one column (330px)               |
 | `--igd-dodont-padding-block`   | Space above and below a screenshot (the design leaves 86px)              |
 | `--igd-dodont-padding-inline`  | Minimum space either side of a screenshot (20px)                         |
 | `--igd-dodont-image-width`     | Width the screenshots are laid out at (the design default is 360px)      |
