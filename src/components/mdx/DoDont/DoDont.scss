@@ -18,9 +18,10 @@
   --_accent-width: var(--igd-dodont-accent-width, #{rem(2px)});
   --_stack-extra: var(--igd-dodont-stack-extra, #{rem(20px)});
   --_caption-gap: var(--igd-dodont-caption-gap, #{rem(16px)});
+  // Screenshots shrink to 290px before the panels stack.
   --_min-panel-width: var(
     --igd-dodont-min-panel-width,
-    calc(var(--_image-width) + 2 * var(--_padding-inline))
+    calc(min(var(--_image-width), #{rem(290px)}) + 2 * var(--_padding-inline))
   );
 
   display: grid;

@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { compile } from 'sass';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import DoDont from '../../src/components/mdx/DoDont/DoDont.astro';
 import anatomyPng from '../../src/assets/images/anatomy-test.png';
@@ -164,6 +166,19 @@ describe('DoDont', () => {
   it('throws when a slot holds only markup and whitespace', async () => {
     await expect(render({}, { ...SLOTS, do: '<p>&nbsp; </p>' })).rejects.toThrow(
       '<DoDont> requires a non-empty "do" slot',
+    );
+  });
+});
+
+describe('DoDont styles', () => {
+  const css = compile(
+    fileURLToPath(new URL('../../src/components/mdx/DoDont/DoDont.scss', import.meta.url)),
+    { loadPaths: [fileURLToPath(new URL('../../node_modules', import.meta.url))], quietDeps: true },
+  ).css.replace(/\s+/g, ' ');
+
+  it('shrinks the screenshots to 290px before the panels stack', () => {
+    expect(css).toContain(
+      '--_min-panel-width: var( --igd-dodont-min-panel-width, calc(min(var(--_image-width), 18.125rem) + 2 * var(--_padding-inline)) );',
     );
   });
 });
