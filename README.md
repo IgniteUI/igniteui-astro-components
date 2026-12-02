@@ -98,9 +98,10 @@ export default defineConfig({
 `DocsBreadcrumb` and `DoDont` import `virtual:docs-template/site-meta` at
 module level, and the first three also import `virtual:docs-template/nav-html`,
 so both modules must resolve wherever those components appear (an MDX page
-that uses `<DoDont>` included). Stub them with a Vite plugin, or let
-`siteMetaIntegration()` provide them (it emits every name below; `packages` and
-`selectedPackage` come from its options). Every name below must be exported.
+that uses `<DoDont>` included). Stub them with a Vite plugin. Every name below
+must be exported. `siteMetaIntegration()` emits all of them too, but it cannot
+provide these modules until #158 is fixed (see
+[The reference integration](#the-reference-integration)).
 
 ```ts
 // astro.config.ts (continued)
