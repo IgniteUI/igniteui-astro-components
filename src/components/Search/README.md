@@ -14,7 +14,7 @@ None — the component is self-contained.
 
 ## Behaviour
 
-- The search index (`/pagefind/`) is written by `siteMetaIntegration`'s `astro:build:done` hook through the Pagefind JS API (`createIndex` → `addDirectory({ rootSelector: 'main' })`). Only `<main data-pagefind-body>` content is indexed; `DocsToc` and code blocks carry `data-pagefind-ignore`.
+- The search index (`/pagefind/`) is written by `siteMetaIntegration`'s `astro:build:done` hook through the Pagefind JS API (`createIndex` → `addDirectory`). Only `<main data-pagefind-body>` content is indexed; `DocsToc` and code blocks carry `data-pagefind-ignore`.
 - In development the button renders but the dynamic Pagefind import resolves as a no-op — no runtime errors.
 - Keyboard shortcut: `Ctrl+K` / `⌘K` to open, `Escape` to close.
 

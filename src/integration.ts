@@ -384,8 +384,7 @@ export const navLang = ${JSON.stringify(navLang)};
         // The index is written to <outDir>/pagefind/ and served statically.
         console.log('[docs-template] Running pagefind…');
         try {
-          // `rootSelector` is an index option; on `addDirectory` pagefind ignored it and indexed whole pages.
-          const { index, errors: initErrors } = await pagefindCreateIndex({ rootSelector: 'main' });
+          const { index, errors: initErrors } = await pagefindCreateIndex();
           if (initErrors?.length) throw new Error(initErrors.join(', '));
           const { errors: addErrors } = await index!.addDirectory({ path: outDir });
           if (addErrors?.length)
