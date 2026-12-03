@@ -100,6 +100,34 @@ describe('ApiLink', () => {
     );
   });
 
+  it('shows the resolved class name when the registry adds the class suffix', async () => {
+    const container = await AstroContainer.create();
+    const localsWithSuffix = {
+      platformContext: {
+        ...MOCK_PLATFORM,
+        prefix: 'Igc',
+        apiPackages: {
+          core: { ...MOCK_PLATFORM.apiPackages.core, classSuffix: 'Component' },
+        },
+        apiLinkIndex: {
+          symbols: {
+            IgcTabsComponent: {
+              p: 'igniteui-webcomponents',
+              u: '/wc/igniteui-webcomponents/latest/classes/igctabscomponent.html',
+              k: 'class' as const,
+            },
+          },
+        },
+      },
+    };
+    const html = await container.renderToString(ApiLink, {
+      props: { type: 'Tabs' },
+      locals: localsWithSuffix,
+    });
+
+    expect(html).toContain('>IgcTabsComponent<');
+  });
+
   it('renders code text without a link when the symbol is not in the index', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ApiLink, {
