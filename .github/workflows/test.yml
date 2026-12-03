@@ -77,6 +77,6 @@ jobs:
 
   design-system:
     name: Design system
-    uses: IgniteUI/ig-design-system/.github/workflows/check-site.yml@1.0.1
+    uses: IgniteUI/ig-design-system/.github/workflows/check-site.yml@509d6ed1a767f8067bac465d4c16285abadf81da # 1.0.1
     with:
       paths: src
