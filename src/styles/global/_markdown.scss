@@ -120,6 +120,7 @@
 
     kbd {
       @include type.role('code') {
+        font-family: var(--igd-font-body);
         margin: 0;
       }
 
