@@ -1,7 +1,7 @@
-// Compiles the stylesheets and checks the type margins.
+// Compiles the stylesheets and checks the type margins and the code font.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { globSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
 
@@ -42,4 +42,19 @@ test('Markdown text keeps the margin below each type style', () => {
 
 test('a type style with no margin of its own gets none', () => {
   assert.match(rule(theme, '.icon-card__name'), /margin-top: 0;\s*margin-bottom: 0;/);
+});
+
+test('code reads the design system mono font', () => {
+  assert.doesNotMatch(theme, /--font-mono/);
+  assert.match(theme, /--igd-code-font-family: var\(--igd-font-mono\);/);
+  assert.match(
+    rule(theme, '.igd-main-content__markdown code'),
+    /font-family: var\(--igd-font-mono\) !important;/,
+  );
+});
+
+test('DocsLayout loads fonts from the design system only', () => {
+  const layout = readFileSync(`${root}src/layouts/DocsLayout/DocsLayout.astro`, 'utf8');
+  assert.doesNotMatch(layout, /@fontsource/);
+  assert.match(layout, /import 'ig-design-system\/fonts\.css';/);
 });

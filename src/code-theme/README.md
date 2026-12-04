@@ -66,7 +66,7 @@ stylesheet loaded after the package theme.
 | `--igd-code-border`             | `1px solid #002b5c`        | Snippet border.                          |
 | `--igd-code-radius`             | `var(--igd-border-radius)` | Corner radius.                           |
 | `--igd-code-padding`            | `36px` (`20px` on mobile)  | Inner padding.                           |
-| `--igd-code-font-family`        | `var(--font-mono)`         | Code font.                               |
+| `--igd-code-font-family`        | `var(--igd-font-mono)`     | Code font.                               |
 | `--igd-code-font-size`          | `14px`                     | Code font size.                          |
 | `--igd-code-line-height`        | `24px`                     | Code line height.                        |
 | `--igd-code-margin-bottom`      | `26px`                     | Space below a snippet.                   |

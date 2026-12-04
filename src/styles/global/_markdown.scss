@@ -98,14 +98,14 @@
     }
 
     code {
-      font-family: var(--font-mono) !important;
+      font-family: var(--igd-font-mono) !important;
       margin-block-end: var(--igd-space-stack-xl);
     }
 
     // Snippets read the `--igd-code-font-family` token so a consumer can retune
     // them; `!important` is still needed to beat the theming typography.
     pre {
-      font-family: var(--igd-code-font-family, var(--font-mono)) !important;
+      font-family: var(--igd-code-font-family) !important;
       margin-block-end: var(--igd-space-stack-xl);
     }
 
