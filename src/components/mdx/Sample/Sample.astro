@@ -126,10 +126,6 @@ interface Props {
    * overrides the transparency `noBackground` leaves behind (in light mode).
    */
   whiteBackground?: boolean;
-  /** @deprecated Use `chrome="bare"` instead. Will be removed in 2.0.0. */
-  iframeOnly?: boolean;
-  /** @deprecated Use `chrome="demo"` instead. Will be removed in 2.0.0. */
-  hideCode?: boolean;
 }
 
 const {
@@ -149,32 +145,21 @@ const {
   whiteBackground = false,
 } = Astro.props;
 
-// `chrome` is checked first. A value that is not one of the three is ignored,
-// as if it were not set, so a deprecated prop next to a mistyped `chrome` still
-// applies.
+// A sample that passes a removed 1.x prop stops the build, so it does not render the widget by mistake.
+const REMOVED_PROPS = { iframeOnly: 'bare', hideCode: 'demo' } as const;
+for (const [prop, replacement] of Object.entries(REMOVED_PROPS)) {
+  if (prop in Astro.props) {
+    throw new Error(
+      `[Sample] ${src}: ${prop} was removed in igniteui-astro-components 2.0.0. Use chrome="${replacement}" instead.`,
+    );
+  }
+}
+
+// A `chrome` that is not one of the three is ignored, as if it were not set.
 const CHROMES: SampleChrome[] = ['widget', 'demo', 'bare'];
 const explicitChrome = CHROMES.find((value) => value === Astro.props.chrome);
 
-// `iframeOnly` and `hideCode` are the deprecated 1.x spellings of
-// `chrome="bare"` and `chrome="demo"`. They keep working until 2.0.0 removes
-// them, with a build warning for each sample that uses them, so the docs can
-// move at their own pace. `iframeOnly` comes first so that it wins over
-// `hideCode`, as in 1.x, and a valid `chrome` wins over both.
-const DEPRECATED_PROPS = { iframeOnly: 'bare', hideCode: 'demo' } as const;
-let deprecatedChrome: SampleChrome | undefined;
-for (const prop of ['iframeOnly', 'hideCode'] as const) {
-  if (!Astro.props[prop]) continue;
-  const replacement = DEPRECATED_PROPS[prop];
-  const ignored = explicitChrome
-    ? ` chrome="${explicitChrome}" is set, so ${prop} is ignored.`
-    : '';
-  warnOnce(
-    `[Sample] ${src}: ${prop} is deprecated and will be removed in igniteui-astro-components 2.0.0. Use chrome="${replacement}" instead.${ignored}`,
-  );
-  deprecatedChrome ??= replacement;
-}
-
-const chrome = explicitChrome ?? deprecatedChrome ?? 'widget';
+const chrome = explicitChrome ?? 'widget';
 if (Astro.props.chrome != null && !explicitChrome) {
   warnOnce(
     `[Sample] ${src}: chrome="${Astro.props.chrome}" is not one of ${CHROMES.join(', ')}, so it is ignored, and the sample renders as chrome="${chrome}".`,
@@ -289,7 +274,7 @@ const githubSrc = srcNoSlash;
 // Stable, unique element ID derived from the sample path.
 const widgetId = 'cw' + src.replace(/[^a-z0-9]/gi, '-');
 const exampleTabId = `${widgetId}-example`;
-// Anchor for the iframeOnly fullscreen button's tooltip. The random suffix keeps
+// Anchor for the bare chrome's fullscreen button tooltip. The random suffix keeps
 // it unique when the same demo is embedded more than once on a page.
 const fullscreenBtnId = `${widgetId}-fullscreen-${Math.random().toString(36).slice(2, 9)}`;
 

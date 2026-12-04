@@ -149,55 +149,29 @@ describe('Sample', () => {
     expect(html).not.toContain('<igc-tabs');
   });
 
-  it('still renders only the iframe with the deprecated iframeOnly, and warns', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const container = await AstroContainer.create();
-      const html = await container.renderToString(Sample, {
-        props: { src: '/components/button', iframeOnly: true },
+  it.each([
+    ['iframeOnly', 'bare'],
+    ['hideCode', 'demo'],
+  ])('stops the build when a sample passes the removed %s', async (prop, replacement) => {
+    const container = await AstroContainer.create();
+    await expect(
+      container.renderToString(Sample, {
+        props: { src: '/components/button', [prop]: true },
         locals,
-      });
-
-      expect(html).toContain('igd-sample-container');
-      expect(html).not.toContain('igd-code-view');
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('iframeOnly is deprecated'));
-    } finally {
-      warn.mockRestore();
-    }
+      }),
+    ).rejects.toThrow(
+      `[Sample] /components/button: ${prop} was removed in igniteui-astro-components 2.0.0. Use chrome="${replacement}" instead.`,
+    );
   });
 
-  it('renders the demo chrome with the deprecated hideCode, and warns', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const container = await AstroContainer.create();
-      const html = await container.renderToString(Sample, {
-        props: { src: '/components/button', hideCode: true },
+  it('stops the build for a removed prop set to false', async () => {
+    const container = await AstroContainer.create();
+    await expect(
+      container.renderToString(Sample, {
+        props: { src: '/components/button', iframeOnly: false },
         locals,
-      });
-
-      expect(html).toContain('data-chrome="demo"');
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('hideCode is deprecated'));
-    } finally {
-      warn.mockRestore();
-    }
-  });
-
-  it('warns once when the same usage renders again', async () => {
-    // A src of its own: the warnings are deduplicated for the whole test file.
-    const props = { src: '/components/warn-once', iframeOnly: true } as const;
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const container = await AstroContainer.create();
-      await container.renderToString(Sample, { props, locals });
-      await container.renderToString(Sample, { props, locals });
-
-      expect(warn).toHaveBeenCalledOnce();
-      expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining('/components/warn-once: iframeOnly is deprecated'),
-      );
-    } finally {
-      warn.mockRestore();
-    }
+      }),
+    ).rejects.toThrow('iframeOnly was removed');
   });
 
   it('renders no full-screen button for fullscreenBtn with chrome="widget", and warns', async () => {
@@ -252,58 +226,6 @@ describe('Sample', () => {
     expect(html).toContain('<igc-tabs');
     expect(warnings).toEqual([
       '[Sample] /components/unknown-chrome: chrome="fancy" is not one of widget, demo, bare, so it is ignored, and the sample renders as chrome="widget".',
-    ]);
-  });
-
-  it.each([
-    ['a mistyped', 'Bare', '/components/mistyped-chrome-iframe-only'],
-    ['an empty', '', '/components/empty-chrome-iframe-only'],
-  ])(
-    'ignores %s chrome, so the deprecated iframeOnly still applies',
-    async (_, chromeValue, src) => {
-      const { html, warnings } = await renderWithWarnings({
-        src,
-        chrome: chromeValue,
-        iframeOnly: true,
-      });
-
-      expect(html).toContain('igd-sample-container');
-      expect(html).not.toContain('igd-code-view');
-      expect(warnings).toEqual([
-        `[Sample] ${src}: iframeOnly is deprecated and will be removed in igniteui-astro-components 2.0.0. Use chrome="bare" instead.`,
-        `[Sample] ${src}: chrome="${chromeValue}" is not one of widget, demo, bare, so it is ignored, and the sample renders as chrome="bare".`,
-      ]);
-    },
-  );
-
-  it('lets the deprecated iframeOnly win over hideCode, and warns about both', async () => {
-    const { html, warnings } = await renderWithWarnings({
-      src: '/components/iframe-only-and-hide-code',
-      iframeOnly: true,
-      hideCode: true,
-    });
-
-    expect(html).toContain('igd-sample-container');
-    expect(html).not.toContain('igd-code-view');
-    expect(warnings).toEqual([
-      '[Sample] /components/iframe-only-and-hide-code: iframeOnly is deprecated and will be removed in igniteui-astro-components 2.0.0. Use chrome="bare" instead.',
-      '[Sample] /components/iframe-only-and-hide-code: hideCode is deprecated and will be removed in igniteui-astro-components 2.0.0. Use chrome="demo" instead.',
-    ]);
-  });
-
-  it('lets an explicit chrome win over both deprecated props, and says they are ignored', async () => {
-    const { html, warnings } = await renderWithWarnings({
-      src: '/components/explicit-chrome',
-      chrome: 'widget',
-      iframeOnly: true,
-      hideCode: true,
-    });
-
-    expect(html).toContain('data-chrome="widget"');
-    expect(html).toContain('<igc-tabs');
-    expect(warnings).toEqual([
-      '[Sample] /components/explicit-chrome: iframeOnly is deprecated and will be removed in igniteui-astro-components 2.0.0. Use chrome="bare" instead. chrome="widget" is set, so iframeOnly is ignored.',
-      '[Sample] /components/explicit-chrome: hideCode is deprecated and will be removed in igniteui-astro-components 2.0.0. Use chrome="demo" instead. chrome="widget" is set, so hideCode is ignored.',
     ]);
   });
 
