@@ -152,9 +152,9 @@ with `data-igd-footer`, persisted across navigations. See
 ## Virtual module dependencies
 
 `DocsLayout` imports from two virtual modules. Supply them with a Vite plugin
-(see [Quick start](../../../README.md#quick-start) step 2; `siteMetaIntegration`
-does not emit `packages` and `selectedPackage`, so it cannot provide them
-today):
+(see [Quick start](../../../README.md#quick-start) step 2). `siteMetaIntegration()`
+emits every `site-meta` name, but it cannot provide the modules until #158 is
+fixed:
 
 | Module                            | Used for                                                                                                     | Can be overridden by prop                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
