@@ -91,6 +91,10 @@ No issue
 None.
 ```
 
+## Changelog
+
+A change a consumer site can see (what it renders or imports, a prop, a custom property, an env key, a dependency or peer dependency) adds a line under `## Unreleased` in `CHANGELOG.md`, in the same PR, under **Breaking**, **Added**, **Changed**, **Deprecated**, **Removed** or **Fixed**. One line per change: the behaviour after it, the component or prop, "Before, …" when it helps, and the PR link. Breaking also ticks "Breaking change" and fills **Consumer impact**. Tests, CI, tooling and the playground need no line. Do not rename `## Unreleased` to a version; the release PR does that.
+
 ## Do not
 
 - Commit `llms-full.txt` (generated at `prepack`, gitignored), or replace the fixtures `playground/public/api-search-index/{data,manifest}.json` with a real regenerated index.
