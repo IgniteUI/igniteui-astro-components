@@ -17,6 +17,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
   - Link hover is primary 700 (`#164ecb`). Before, it was the info colour `#096db7`.
   - `styles/global` no longer forwards `$igd-type-scale`, and `$light-palette` and `$dark-palette` are removed.
   - The peer dependency `igniteui-theming` accepts `^29.0.0 || ^30.2.0`.
+- `DocsSubHeader` drops `currentSlug`, `pageTitle`, `siteTitle`, `sidebarItems`, `productLinks`, `showThemeToggle` and `themeStorageKey`, and `DocsLayout` drops `showThemeToggle` and `themeStorageKey`. None of them rendered anything, so the page is unchanged; a site that passes one gets an `astro check` error, and deletes the attribute ([#187](https://github.com/IgniteUI/igniteui-astro-components/pull/187)).
 
 ### Added
 
