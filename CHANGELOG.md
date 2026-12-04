@@ -17,6 +17,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
   - Link hover is primary 700 (`#164ecb`). Before, it was the info colour `#096db7`.
   - `styles/global` no longer forwards `$igd-type-scale`, and `$light-palette` and `$dark-palette` are removed.
   - The peer dependency `igniteui-theming` accepts `^29.0.0 || ^30.2.0`.
+- `Sample` drops `iframeOnly` and `hideCode`, deprecated in 1.8.0. Use `chrome="bare"` and `chrome="demo"`. A sample that still passes one stops the build with a message that names the replacement ([#210](https://github.com/IgniteUI/igniteui-astro-components/pull/210)).
 
 ### Changed
 
