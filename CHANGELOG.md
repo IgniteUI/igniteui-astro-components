@@ -18,6 +18,10 @@ From 2.0.0, a change that makes a consumer site change something to keep working
   - `styles/global` no longer forwards `$igd-type-scale`, and `$light-palette` and `$dark-palette` are removed.
   - The peer dependency `igniteui-theming` accepts `^29.0.0 || ^30.2.0`.
 
+### Added
+
+- `siteMetaIntegration()` and `createDocsSite()` take `packages` and `selectedPackage`, the package selector of `DocsSubHeader` ([#185](https://github.com/IgniteUI/igniteui-astro-components/pull/185)).
+
 ### Changed
 
 - The root element of each component carries `data-ig-scope`, so a design system dial (`--ig-size`, `--ig-spacing`, `--ig-radius-factor`, `--ig-elevation-factor`) set on any ancestor reaches it. `DocsTree` and `DocsTreeItem` carry no mark: the tree sets `--ig-size: 1` itself, so an ancestor's size does not change it ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
@@ -33,6 +37,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 - `DoDont` screenshots shrink to 290px before the panels stack, so on the docs layout the panels sit side by side from a 1360px viewport. Before, from 1502px ([#206](https://github.com/IgniteUI/igniteui-astro-components/pull/206)).
 - `buildSidebarFromToc()` shows the New, Preview, Updated and Premium badges a TOC entry asks for, and Premium stays beside a status badge. Before, it set a badge `SidebarLabel` does not render ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
 - `DocsLayout` declares `hasToc` in its props, so a site passes it without a spread ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
+- The `site-meta` module `siteMetaIntegration()` generates exports every name `DocsSubHeader` imports. Before, a site that used it failed its build with `MISSING_EXPORT` for `packages` ([#185](https://github.com/IgniteUI/igniteui-astro-components/pull/185)).
 
 ## 1.8.1
 
