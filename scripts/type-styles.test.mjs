@@ -1,4 +1,4 @@
-// Compiles the stylesheets and checks the type margins and the code font.
+// Compiles the stylesheets and checks that type and code type come from ig-design-system roles.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
@@ -19,6 +19,7 @@ const rule = (css, selector) => {
   assert.notEqual(start, -1, `${selector} is in the compiled CSS`);
   return css.slice(start, css.indexOf('}', start));
 };
+const md = '.igd-main-content__markdown';
 
 test('no stylesheet declares a type margin custom property, which Ignite UI components would inherit', () => {
   for (const [file, css] of compiled) {
@@ -26,30 +27,53 @@ test('no stylesheet declares a type margin custom property, which Ignite UI comp
   }
 });
 
-test('no stylesheet reads a type margin custom property', () => {
+test('no stylesheet reads an engine type slot', () => {
+  const slot =
+    /var\(--ig-(font-family|h[1-6]|body-[12]|subtitle|caption|overline|button|detail|code)\b/;
   for (const [file, css] of compiled) {
-    assert.doesNotMatch(css, /var\(--ig-[\w-]+-margin-(top|bottom)\)/, file);
+    assert.doesNotMatch(css, slot, file);
   }
 });
 
-test('Markdown text keeps the margin below each type style', () => {
-  const md = '.igd-main-content__markdown';
-  assert.match(rule(theme, `${md} h1, ${md} .igd-h1`), /margin-top: 0;\s*margin-bottom: 1.5rem;/);
-  assert.match(rule(theme, `${md} h2, ${md} .igd-h2`), /margin-bottom: 1rem;/);
-  assert.match(rule(theme, `${md} h5, ${md} .igd-h5`), /margin-bottom: 0.75rem;/);
-  assert.match(rule(theme, `${md} p, ${md} .igd-p`), /margin-bottom: 1rem;/);
-});
-
-test('a type style with no margin of its own gets none', () => {
-  assert.match(rule(theme, '.icon-card__name'), /margin-top: 0;\s*margin-bottom: 0;/);
-});
-
-test('code reads the design system mono font', () => {
-  assert.doesNotMatch(theme, /--font-mono/);
-  assert.match(theme, /--igd-code-font-family: var\(--igd-font-mono\);/);
+test('Markdown headings and paragraphs take a design system type role', () => {
   assert.match(
-    rule(theme, '.igd-main-content__markdown code'),
-    /font-family: var\(--igd-font-mono\) !important;/,
+    rule(theme, `${md} h1, ${md} .igd-h1`),
+    /font-size: var\(--igd-type-display-lg-font-size\)/,
+  );
+  assert.match(
+    rule(theme, `${md} h6, ${md} .igd-h6`),
+    /font-size: var\(--igd-type-title-sm-font-size\)/,
+  );
+  assert.match(
+    rule(theme, `${md} p, ${md} .igd-p`),
+    /font-size: var\(--igd-type-body-lg-font-size\)/,
+  );
+});
+
+test('Markdown headings and paragraphs keep their margin, from the stack spacing roles', () => {
+  assert.match(
+    rule(theme, `${md} h1, ${md} .igd-h1`),
+    /margin-block: 0 var\(--igd-space-stack-xl\)/,
+  );
+  assert.match(
+    rule(theme, `${md} h2, ${md} .igd-h2`),
+    /margin-block: 0 var\(--igd-space-stack-md\)/,
+  );
+  assert.match(
+    rule(theme, `${md} h5, ${md} .igd-h5`),
+    /margin-block: 0 var\(--igd-space-stack-sm\)/,
+  );
+  assert.match(rule(theme, `${md} p, ${md} .igd-p`), /margin-block: 0 var\(--igd-space-stack-md\)/);
+});
+
+test('code takes the design system code role', () => {
+  assert.doesNotMatch(theme, /--font-mono/);
+  assert.match(theme, /--igd-code-font-family: var\(--igd-type-code-font-family\);/);
+  assert.match(theme, /--igd-code-font-size: var\(--igd-type-code-font-size\);/);
+  assert.match(theme, /--igd-code-line-height: var\(--igd-type-code-line-height\);/);
+  assert.match(
+    rule(theme, `${md} code:not(pre code)`),
+    /font-size: var\(--igd-type-code-font-size\)/,
   );
 });
 

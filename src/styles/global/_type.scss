@@ -1,28 +1,10 @@
-@use 'igniteui-theming' as *;
-
-// The design system's names for the two type slots the engine's default scale does not have.
-$_detail-roles: (
-  'detail-1': 'body-xs',
-  'detail-2': 'body-2xs',
-);
-
-:root {
-  --ig-font-family: var(--igd-font-body);
-
-  @each $slot, $role in $_detail-roles {
-    @each $prop
-      in (font-family, font-size, font-weight, line-height, letter-spacing, text-transform)
-    {
-      --ig-#{$slot}-#{$prop}: var(--igd-type-#{$role}-#{$prop});
-    }
-
-    --ig-#{$slot}-font-style: normal;
+// Sets an element in an ig-design-system type role: @include type.role('body-md').
+@mixin role($role) {
+  @each $property
+    in (font-family, font-size, font-weight, line-height, letter-spacing, text-transform)
+  {
+    #{$property}: var(--igd-type-#{$role}-#{$property});
   }
 
-  --ig-code-font-size: #{rem(14px)};
-  --ig-code-font-weight: 400;
-  --ig-code-font-style: normal;
-  --ig-code-line-height: #{rem(24px)};
-  --ig-code-letter-spacing: normal;
-  --ig-code-text-transform: none;
+  @content;
 }

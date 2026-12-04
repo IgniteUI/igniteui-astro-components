@@ -186,9 +186,9 @@
   --igd-code-border: #{rem(1px)} solid #002b5c;
   --igd-code-radius: var(--igd-border-radius);
   --igd-code-padding: #{rem(36px)};
-  --igd-code-font-family: var(--igd-font-mono);
-  --igd-code-font-size: #{rem(14px)};
-  --igd-code-line-height: #{rem(24px)};
+  --igd-code-font-family: var(--igd-type-code-font-family);
+  --igd-code-font-size: var(--igd-type-code-font-size);
+  --igd-code-line-height: var(--igd-type-code-line-height);
   --igd-code-margin-bottom: #{rem(26px)};
 
   // Copy button (igc-icon-button), revealed on hover / focus-within.

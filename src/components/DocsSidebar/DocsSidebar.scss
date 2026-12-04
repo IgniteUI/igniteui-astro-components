@@ -1,4 +1,5 @@
-@use '../../styles/global/type-style' as *;
+@use 'igniteui-theming/sass/typography' as *;
+@use '../../styles/global/type';
 @use '../../styles/global/breakpoints' as *;
 
 @layer components {
@@ -44,7 +45,7 @@
     padding: var(--igd-space-inset-md) var(--igd-space-inset-lg) var(--igd-space-inset-xs);
 
     .igd-logo-text {
-      @include type-style('h3') {
+      @include type.role('display-sm') {
         margin-block-end: var(--igd-space-stack-2xs);
         line-height: 1;
       }
@@ -52,10 +53,9 @@
     }
 
     .igd-logo__platform {
-      @include type-style('subtitle', false) {
-        line-height: 1;
-        margin: 0;
-      }
+      font-family: var(--igd-font-body);
+      line-height: 1;
+      margin: 0;
       color: var(--igd-color-foreground-faint);
     }
   }
@@ -96,7 +96,7 @@
   }
 
   .group-label-text {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       font-weight: 700;
       margin-block: 0;
     }
@@ -133,7 +133,7 @@
     --ig-tooltip-border-radius: #{rem(4px)};
 
     &::part(base) {
-      @include type-style('body-2') {
+      @include type.role('body-md') {
         margin-block: 0;
         line-height: rem(20px);
       }

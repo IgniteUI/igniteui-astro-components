@@ -1,9 +1,10 @@
-@use '../../styles/global/type-style' as *;
+@use 'igniteui-theming' as *;
+@use '../../styles/global/type';
 @use '../../styles/global/search-shared' as *;
 
 @layer components {
   .igd-search-result-excerpt {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       margin: 0;
     }
 

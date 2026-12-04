@@ -1,4 +1,5 @@
-@use '../../../styles/global/type-style' as *;
+@use 'igniteui-theming/sass/typography' as *;
+@use '../../../styles/global/type';
 
 // Unlayered on purpose: the markdown layer styles every `img` and `figure`,
 // and these rules must win over it (same as Anatomy.scss).
@@ -174,7 +175,7 @@
   }
 
   .igd-dodont__fallback-text {
-    @include type-style('subtitle-2') {
+    @include type.role('label-lg') {
       margin: 0;
     }
 
@@ -213,7 +214,7 @@
 // TYPOGRAPHY
 
 .igd-dodont__label {
-  @include type-style('subtitle-2') {
+  @include type.role('label-lg') {
     margin: 0;
   }
 
@@ -236,7 +237,7 @@
 // MDX wraps slot content in <p>; style it directly to beat the markdown layer.
 .igd-dodont__description,
 .igd-dodont__description :is(p, ul, ol) {
-  @include type-style('body-2') {
+  @include type.role('body-md') {
     margin: 0;
   }
 
