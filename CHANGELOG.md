@@ -17,19 +17,30 @@ From 2.0.0, a change that makes a consumer site change something to keep working
   - Link hover is primary 700 (`#164ecb`). Before, it was the info colour `#096db7`.
   - `styles/global` no longer forwards `$igd-type-scale`, and `$light-palette` and `$dark-palette` are removed.
   - The peer dependency `igniteui-theming` accepts `^29.0.0 || ^30.2.0`.
+- `DocsSubHeader` drops `currentSlug`, `pageTitle`, `siteTitle`, `sidebarItems`, `productLinks`, `showThemeToggle` and `themeStorageKey`, and `DocsLayout` drops `showThemeToggle` and `themeStorageKey`. None of them rendered anything, so the page is unchanged; a site that passes one gets an `astro check` error, and deletes the attribute ([#187](https://github.com/IgniteUI/igniteui-astro-components/pull/187)).
 - `Sample` drops `iframeOnly` and `hideCode`, deprecated in 1.8.0. Use `chrome="bare"` and `chrome="demo"`. A sample that still passes one stops the build with a message that names the replacement ([#210](https://github.com/IgniteUI/igniteui-astro-components/pull/210)).
+
+### Added
+
+- `siteMetaIntegration()` and `createDocsSite()` take `packages` and `selectedPackage`, the package selector of `DocsSubHeader` ([#185](https://github.com/IgniteUI/igniteui-astro-components/pull/185)).
 
 ### Changed
 
 - The root element of each component carries `data-ig-scope`, so a design system dial (`--ig-size`, `--ig-spacing`, `--ig-radius-factor`, `--ig-elevation-factor`) set on any ancestor reaches it. `DocsTree` and `DocsTreeItem` carry no mark: the tree sets `--ig-size: 1` itself, so an ancestor's size does not change it ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 - The callout and icon gallery tints are 8% of their text colour, so the text on them passes WCAG AA. Before, 12% ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 - `--igd-accent`, `--igd-link-color`, `--igd-app-bg`, `--igd-font-sans`, `--igd-padding-sm/md/lg` and the other `--igd-*` names the package declared keep their names and point at design system tokens ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
+- `pagefind` is an optional peer dependency, and `gray-matter` is a dependency ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
+- The `Sample` iframes no longer carry `frameborder="0"` and `seamless`; the stylesheet already drew no border ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
+- Inline code inside `DocsAside` sits on the page background, `--igd-color-background-page`, so it stands off the info, warning and note tints, and the variant tokens `--igd-aside-{type}-code-background` take effect. Before, nothing read those tokens ([#184](https://github.com/IgniteUI/igniteui-astro-components/pull/184)).
 
 ### Fixed
 
 - `MobileTocToggle` shows the heading the page's `DocsToc` marks active, and marks and expands it in the dropdown. Before, the trigger stayed empty ([#186](https://github.com/IgniteUI/igniteui-astro-components/pull/186)).
 - `DocsToc` highlights an active heading that has children ([#186](https://github.com/IgniteUI/igniteui-astro-components/pull/186)).
 - `DoDont` screenshots shrink to 290px before the panels stack, so on the docs layout the panels sit side by side from a 1360px viewport. Before, from 1502px ([#206](https://github.com/IgniteUI/igniteui-astro-components/pull/206)).
+- `buildSidebarFromToc()` shows the New, Preview, Updated and Premium badges a TOC entry asks for, and Premium stays beside a status badge. Before, it set a badge `SidebarLabel` does not render ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
+- `DocsLayout` declares `hasToc` in its props, so a site passes it without a spread ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
+- The `site-meta` module `siteMetaIntegration()` generates exports every name `DocsSubHeader` imports. Before, a site that used it failed its build with `MISSING_EXPORT` for `packages` ([#185](https://github.com/IgniteUI/igniteui-astro-components/pull/185)).
 
 ## 1.8.1
 
