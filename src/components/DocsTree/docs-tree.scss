@@ -1,4 +1,5 @@
 @use 'igniteui-theming/sass/typography' as *;
+@use '../../styles/global/type';
 @use '../../styles/global/breakpoints' as *;
 
 /*
@@ -108,7 +109,7 @@ igc-tree[data-variant='sidebar'] {
   }
 
   .docs-tree-label {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       margin-block: 0;
       line-height: rem(20px);
     }
@@ -219,7 +220,7 @@ igc-tree-item {
 
 igc-tree:not([data-variant='toc']) {
   igc-tree-item::part(wrapper) {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       margin-block: 0;
     }
 
@@ -229,7 +230,7 @@ igc-tree:not([data-variant='toc']) {
 
 igc-tree[data-variant='toc'] {
   igc-tree-item::part(wrapper) {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       margin-block: 0;
     }
   }

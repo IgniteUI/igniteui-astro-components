@@ -61,17 +61,17 @@ stylesheet (`igniteui-astro-components/styles/theme.scss`).
 Set on `:root` in `src/styles/global/_variables.scss`; override them from any
 stylesheet loaded after the package theme.
 
-| Token                           | Default                    | Purpose                                  |
-| ------------------------------- | -------------------------- | ---------------------------------------- |
-| `--igd-code-border`             | `1px solid #002b5c`        | Snippet border.                          |
-| `--igd-code-radius`             | `var(--igd-border-radius)` | Corner radius.                           |
-| `--igd-code-padding`            | `36px` (`20px` on mobile)  | Inner padding.                           |
-| `--igd-code-font-family`        | `var(--font-mono)`         | Code font.                               |
-| `--igd-code-font-size`          | `14px`                     | Code font size.                          |
-| `--igd-code-line-height`        | `24px`                     | Code line height.                        |
-| `--igd-code-margin-bottom`      | `26px`                     | Space below a snippet.                   |
-| `--igd-code-copy-color`         | `#d2dbe8`                  | Copy button icon.                        |
-| `--igd-code-copy-hover-color`   | `#0176ff`                  | Copy button icon on hover / focus.       |
-| `--igd-code-copy-hover-bg`      | `#002b5c`                  | Copy button background on hover / focus. |
-| `--igd-code-copy-success-color` | `var(--ig-success-500)`    | Icon colour after a successful copy.     |
-| `--igd-code-copy-inset`         | `12px`                     | Copy button offset from the corner.      |
+| Token                           | Default                            | Purpose                                  |
+| ------------------------------- | ---------------------------------- | ---------------------------------------- |
+| `--igd-code-border`             | `1px solid #002b5c`                | Snippet border.                          |
+| `--igd-code-radius`             | `var(--igd-border-radius)`         | Corner radius.                           |
+| `--igd-code-padding`            | `36px` (`20px` on mobile)          | Inner padding.                           |
+| `--igd-code-font-family`        | `var(--igd-type-code-font-family)` | Code font.                               |
+| `--igd-code-font-size`          | `var(--igd-type-code-font-size)`   | Code font size.                          |
+| `--igd-code-line-height`        | `var(--igd-type-code-line-height)` | Code line height.                        |
+| `--igd-code-margin-bottom`      | `26px`                             | Space below a snippet.                   |
+| `--igd-code-copy-color`         | `#d2dbe8`                          | Copy button icon.                        |
+| `--igd-code-copy-hover-color`   | `#0176ff`                          | Copy button icon on hover / focus.       |
+| `--igd-code-copy-hover-bg`      | `#002b5c`                          | Copy button background on hover / focus. |
+| `--igd-code-copy-success-color` | `var(--ig-success-500)`            | Icon colour after a successful copy.     |
+| `--igd-code-copy-inset`         | `12px`                             | Copy button offset from the corner.      |

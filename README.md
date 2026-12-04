@@ -255,13 +255,14 @@ those issues are closed.
 
 ## Fonts
 
-`DocsLayout` imports the **JetBrains Mono** variable font from
-`@fontsource-variable/jetbrains-mono` (self-hosted, no CDN request) and
-`styles/theme.scss` sets `--font-mono: 'JetBrains Mono Variable'` on `:root`.
-Body text is **DM Sans** and headings are **Plus Jakarta Sans**, both from the
-design system (`--igd-font-body`, `--igd-font-display`). `--igd-font-sans` is an
-alias of `--igd-font-body`, and code uses `--igd-font-mono`. Override a custom
-property in the host site to change a font site-wide.
+Every font comes from the design system, and `DocsLayout` loads its
+`fonts.css` (self-hosted, no CDN request). Body text is **DM Sans**
+(`--igd-font-body`), headings are **Plus Jakarta Sans** (`--igd-font-display`)
+and code is **JetBrains Mono** (`--igd-font-mono`). `--igd-font-sans` is an
+alias of `--igd-font-body`. Override a custom property in the host site to
+change a font site-wide. A site without `DocsLayout` imports
+`ig-design-system/fonts.css` itself, or leaves it out when it already loads
+the three faces.
 
 ---
 
