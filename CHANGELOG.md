@@ -23,6 +23,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 - The root element of each component carries `data-ig-scope`, so a design system dial (`--ig-size`, `--ig-spacing`, `--ig-radius-factor`, `--ig-elevation-factor`) set on any ancestor reaches it. `DocsTree` and `DocsTreeItem` carry no mark: the tree sets `--ig-size: 1` itself, so an ancestor's size does not change it ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 - The callout and icon gallery tints are 8% of their text colour, so the text on them passes WCAG AA. Before, 12% ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 - `--igd-accent`, `--igd-link-color`, `--igd-app-bg`, `--igd-font-sans`, `--igd-padding-sm/md/lg` and the other `--igd-*` names the package declared keep their names and point at design system tokens ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
+- Inline code inside `DocsAside` sits on the page background, `--igd-color-background-page`, so it stands off the info, warning and note tints, and the variant tokens `--igd-aside-{type}-code-background` take effect. Before, nothing read those tokens ([#184](https://github.com/IgniteUI/igniteui-astro-components/pull/184)).
 
 ### Fixed
 
