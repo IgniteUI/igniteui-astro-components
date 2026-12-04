@@ -1,4 +1,4 @@
-@use 'igniteui-theming/sass/typography' as *;
+@use '../../../styles/global/type-style' as *;
 
 // Unlayered on purpose: the markdown layer styles every `img` and `figure`,
 // and these rules must win over it (same as Anatomy.scss).

@@ -19,6 +19,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
   - The peer dependency `igniteui-theming` accepts `^29.0.0 || ^30.2.0`.
 - `DocsSubHeader` drops `currentSlug`, `pageTitle`, `siteTitle`, `sidebarItems`, `productLinks`, `showThemeToggle` and `themeStorageKey`, and `DocsLayout` drops `showThemeToggle` and `themeStorageKey`. None of them rendered anything, so the page is unchanged; a site that passes one gets an `astro check` error, and deletes the attribute ([#187](https://github.com/IgniteUI/igniteui-astro-components/pull/187)).
 - `Sample` drops `iframeOnly` and `hideCode`, deprecated in 1.8.0. Use `chrome="bare"` and `chrome="demo"`. A sample that still passes one stops the build with a message that names the replacement ([#210](https://github.com/IgniteUI/igniteui-astro-components/pull/210)).
+- Ignite UI components no longer take the Markdown type margins. `styles/theme.scss` writes each type style's margin on the element it styles and no longer declares `--ig-<type style>-margin-top` and `-margin-bottom` on `:root`, which every component inherited. Before, `igc-card-content` and the body of `igc-tooltip` got 16px below them. A site that set one of those properties to change a margin styles the element instead ([#214](https://github.com/IgniteUI/igniteui-astro-components/pull/214)).
 
 ### Added
 
