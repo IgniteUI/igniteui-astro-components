@@ -20,7 +20,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ### Changed
 
-- The root element of each component carries `data-ig-scope`, so a design system dial (`--ig-size`, `--ig-spacing`, `--ig-radius-factor`, `--ig-elevation-factor`) set on any ancestor reaches it ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
+- The root element of each component carries `data-ig-scope`, so a design system dial (`--ig-size`, `--ig-spacing`, `--ig-radius-factor`, `--ig-elevation-factor`) set on any ancestor reaches it. `DocsTree` and `DocsTreeItem` carry no mark: the tree sets `--ig-size: 1` itself, so an ancestor's size does not change it ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 - The callout and icon gallery tints are 8% of their text colour, so the text on them passes WCAG AA. Before, 12% ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 - `--igd-accent`, `--igd-link-color`, `--igd-app-bg`, `--igd-font-sans`, `--igd-padding-sm/md/lg` and the other `--igd-*` names the package declared keep their names and point at design system tokens ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 
@@ -103,7 +103,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 ### Changed
 
 - The sidebar tree has the expand chevron before the label and indents 16px per level. Its layout values are `--docs-tree-*` custom properties ([#130](https://github.com/IgniteUI/igniteui-astro-components/pull/130)).
-- Dependencies are updated to their latest versions ([#129](https://github.com/IgniteUI/igniteui-astro-components/pull/129)).
+- The peer dependencies are raised: `igniteui-theming` `^29.0.0` (before, `^26.0.1`), `igniteui-webcomponents` `^7.4.1` (before, `^7.3.0-beta.1`) and `astro` `^7.3.5` (before, `^7.3.4`) ([#129](https://github.com/IgniteUI/igniteui-astro-components/pull/129)).
 
 ## 1.3.0
 
