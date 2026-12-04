@@ -30,6 +30,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 - `--igd-accent`, `--igd-link-color`, `--igd-app-bg`, `--igd-font-sans`, `--igd-padding-sm/md/lg` and the other `--igd-*` names the package declared keep their names and point at design system tokens ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)).
 - `pagefind` is an optional peer dependency, and `gray-matter` is a dependency ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
 - The `Sample` iframes no longer carry `frameborder="0"` and `seamless`; the stylesheet already drew no border ([#188](https://github.com/IgniteUI/igniteui-astro-components/pull/188)).
+- Inline code inside `DocsAside` sits on the page background, `--igd-color-background-page`, so it stands off the info, warning and note tints, and the variant tokens `--igd-aside-{type}-code-background` take effect. Before, nothing read those tokens ([#184](https://github.com/IgniteUI/igniteui-astro-components/pull/184)).
 
 ### Fixed
 
