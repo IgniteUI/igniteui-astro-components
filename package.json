@@ -92,7 +92,7 @@
   },
   "peerDependencies": {
     "astro": "^7.3.5",
-    "igniteui-theming": "^29.0.0",
+    "igniteui-theming": "^29.0.0 || ^30.2.0",
     "igniteui-webcomponents": "^7.4.1",
     "pagefind": "^1.6.0"
   },
@@ -105,6 +105,7 @@
     "@shikijs/themes": "^4.4.3",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
+    "ig-design-system": "^1.1.0",
     "jsdom": "^30.1.1",
     "satteri": "^0.10.5",
     "shiki": "^4.4.0"
@@ -114,7 +115,7 @@
     "@types/jsdom": "^30.0.0",
     "astro": "^7.3.5",
     "husky": "^9.1.7",
-    "igniteui-theming": "^29.0.0",
+    "igniteui-theming": "^30.2.0",
     "igniteui-webcomponents": "^7.4.1",
     "lint-staged": "^17.6.0",
     "oxlint": "^1.86.0",
@@ -145,7 +146,8 @@
     "lint:fix": "oxlint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:design-system": "ig-design-system check src"
   },
   "peerDependenciesMeta": {
     "pagefind": {
