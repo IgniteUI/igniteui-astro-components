@@ -68,13 +68,25 @@ test('Markdown headings and paragraphs keep their margin, from the stack spacing
 
 test('code takes the design system code role', () => {
   assert.doesNotMatch(theme, /--font-mono/);
-  assert.match(theme, /--igd-code-font-family: var\(--igd-type-code-font-family\);/);
-  assert.match(theme, /--igd-code-font-size: var\(--igd-type-code-font-size\);/);
-  assert.match(theme, /--igd-code-line-height: var\(--igd-type-code-line-height\);/);
+  assert.match(
+    theme,
+    /--igd-code-font-family: var\(--igd-type-code-font-family, var\(--igd-font-mono\)\);/,
+  );
+  assert.match(theme, /--igd-code-font-size: var\(--igd-type-code-font-size, 0\.875rem\);/);
+  assert.match(theme, /--igd-code-line-height: var\(--igd-type-code-line-height, 1\.7143\);/);
   assert.match(
     rule(theme, `${md} code:not(pre code)`),
     /font-size: var\(--igd-type-code-font-size\)/,
   );
+});
+
+test('a type role is upright, so code inside em or an italic quote is not slanted', () => {
+  assert.match(rule(theme, `${md} code:not(pre code)`), /font-style: normal/);
+});
+
+test('an italic set in the role content wins over the upright default', () => {
+  const quote = rule(theme, `${md} blockquote p:only-child`);
+  assert.ok(quote.lastIndexOf('font-style: italic') > quote.indexOf('font-style: normal'), quote);
 });
 
 test('DocsLayout loads fonts from the design system only', () => {

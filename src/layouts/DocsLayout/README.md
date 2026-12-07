@@ -41,9 +41,10 @@ import DocsLayout from 'igniteui-astro-components/layouts/DocsLayout.astro';
 
 ## What the layout brings in
 
-- `styles/theme.scss` (the package's global stylesheet) and the JetBrains Mono
-  variable font from `@fontsource-variable/jetbrains-mono`. You do not need to
-  import either yourself.
+- `styles/theme.scss` (the package's global stylesheet) and the
+  `ig-design-system` `fonts.css`, `tokens.css` and `theme.css`, which bring the
+  body, display and JetBrains Mono faces. You do not need to import them
+  yourself.
 - `GlobalNavBar`, `DocsSubHeader`, `DocsBreadcrumb`, `LicenseIndicator`,
   `CopyCode` and `GlobalFooter`.
 - `<html data-theme="light|dark">`, restored from `localStorage` before paint.

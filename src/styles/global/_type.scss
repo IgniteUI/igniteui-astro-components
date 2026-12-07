@@ -6,5 +6,8 @@
     #{$property}: var(--igd-type-#{$role}-#{$property});
   }
 
+  // Upright, so a role inside <em> or an italic quote keeps its face; the roles have no font-style.
+  font-style: normal;
+
   @content;
 }
