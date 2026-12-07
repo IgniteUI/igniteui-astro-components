@@ -6,6 +6,8 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ## Unreleased
 
+## 2.0.0
+
 ### Breaking
 
 - The package builds on the Infragistics design system, the `ig-design-system` dependency. `DocsLayout` loads its `fonts.css`, `tokens.css` and `theme.css` and sets `data-igd-type="docs"` on `<html>`, and every component reads its tokens. A site that upgrades sees these changes ([#195](https://github.com/IgniteUI/igniteui-astro-components/pull/195)):
@@ -17,6 +19,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
   - Link hover is primary 700 (`#164ecb`). Before, it was the info colour `#096db7`.
   - `styles/global` no longer forwards `$igd-type-scale`, and `$light-palette` and `$dark-palette` are removed.
   - The peer dependency `igniteui-theming` accepts `^29.0.0 || ^30.2.0`.
+  - Only `DocsLayout` loads the design system CSS. A site that renders a component outside `DocsLayout` imports `ig-design-system/tokens.css` and `ig-design-system/theme.css` itself, or the component's colours do not resolve.
 - `DocsSubHeader` drops `currentSlug`, `pageTitle`, `siteTitle`, `sidebarItems`, `productLinks`, `showThemeToggle` and `themeStorageKey`, and `DocsLayout` drops `showThemeToggle` and `themeStorageKey`. None of them rendered anything, so the page is unchanged; a site that passes one gets an `astro check` error, and deletes the attribute ([#187](https://github.com/IgniteUI/igniteui-astro-components/pull/187)).
 - `Sample` drops `iframeOnly` and `hideCode`, deprecated in 1.8.0. Use `chrome="bare"` and `chrome="demo"`. A sample that still passes one stops the build with a message that names the replacement ([#210](https://github.com/IgniteUI/igniteui-astro-components/pull/210)).
 - Text takes its type only from the design system roles (`--igd-type-<role>-*`), and Markdown margins come from the stack spacing roles (`--igd-space-stack-*`). `styles/theme.scss` no longer declares `--ig-<type style>-margin-top` and `-margin-bottom` on `:root`, which every Ignite UI component inherited, or the `--ig-detail-*` and `--ig-code-*` type variables. Before, `igc-card-content` and the body of `igc-tooltip` got 16px below them. An `h6` in Markdown has 24px below it; before, 26px. `--ig-font-family` is no longer set on `:root`; no Ignite UI component in the playground changes font. A site that set one of those properties styles the element instead ([#214](https://github.com/IgniteUI/igniteui-astro-components/pull/214)).
