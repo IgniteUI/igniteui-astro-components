@@ -37,11 +37,8 @@ body {
   scrollbar-gutter: stable;
 }
 
-// Define font CSS custom properties so components can reference or override them.
-// The actual @font-face rules come from @fontsource-variable (imported in DocsLayout.astro).
 :root {
   --ig-theme: fluent;
-  --font-mono: 'JetBrains Mono Variable';
 }
 
 @include sizing();

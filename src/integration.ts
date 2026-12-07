@@ -607,11 +607,9 @@ export interface CreateDocsSiteOptions {
  *
  * ### Fonts
  *
- * `DocsLayout` imports **Instrument Sans Variable** (UI text) and
- * **JetBrains Mono Variable** (code) directly from the `@fontsource-variable`
- * npm packages — no CDN request is made at runtime. The CSS custom properties
- * `--font-sans` and `--font-mono` are defined in `theme.scss` so components
- * and consumers can reference or override them.
+ * `DocsLayout` loads the design system's `fonts.css` (DM Sans, Plus Jakarta
+ * Sans, JetBrains Mono), self-hosted. Text reads `--igd-font-body` and
+ * `--igd-font-display`, code reads `--igd-font-mono`.
  *
  * @param options - Configuration options.
  */

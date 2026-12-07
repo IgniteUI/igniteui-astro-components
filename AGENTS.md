@@ -48,6 +48,7 @@ Colours, type, spacing, radii and shadows come from the shared Infragistics desi
 Before writing or changing a style, read `node_modules/ig-design-system/llms.txt`: the rules, and one component written to them. Every token with its value and use is in `llms-full.txt` next to it. The rules that matter most here:
 
 - Read a semantic token (`--igd-color-foreground-default`), never a palette step (`--ig-gray-700`).
+- Text takes a type role: `@use '…/styles/global/type';` then `@include type.role('body-md');`. Never read an engine type slot (`--ig-body-2-font-size`) or call igniteui-theming's `type-style()`. A role carries no margin; set it with `--igd-space-stack-*`. A role sets `font-style: normal`; an italic goes in its `@content`. An element that keeps its inherited size and changes only the face sets `font-family: var(--igd-font-body)` (or `--igd-font-display`) instead of a role.
 - Padding takes `--igd-space-inset-*`, vertical margins `--igd-space-stack-*`, gaps and inline margins `--igd-space-gap-*`.
 - Text in the action colour is `--igd-color-foreground-action`; `--igd-color-background-action` is for fills, with `--igd-color-foreground-on-action` as the label.
 - Widths, heights and offsets are not tokens. Type them.
