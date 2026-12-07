@@ -8,7 +8,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ### Fixed
 
-- `DocsTree`: a badge on the current page's sidebar row has a white fill, so its label reads at 5.4:1 or more. Before, the translucent tint let the blue row show through and the label measured 1.3:1.
+- `DocsTree`: a badge on the current page's sidebar row has a white fill, so its label reads at 5.4:1 or more. Before, the translucent tint let the blue row show through and the label measured 1.3:1 ([#216](https://github.com/IgniteUI/igniteui-astro-components/pull/216)).
 
 ## 2.0.0
 
