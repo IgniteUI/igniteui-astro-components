@@ -6,6 +6,10 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ## Unreleased
 
+### Changed
+
+- The package selector and search-scope tooltips, the code block border and copy button, and the logo's wordmark read design system tokens: `--igd-tooltip-*`, `--igd-code-block-*` and `--igd-logo-foreground`. `--igd-code-border`, `--igd-code-copy-*` and `--igd-logo-type` keep their names and point at them. The tooltip and code block colours move by a shade to the nearest palette step (the code border `#0c3050`, before `#002b5c`; the copy icon hover `#3971ff`, before `#0176ff`). Before, each was typed by hand. The `ig-design-system` dependency is `^1.3.0`, the first version with these tokens.
+
 ## 2.0.0
 
 ### Breaking
