@@ -11,8 +11,8 @@
 :root {
   --igd-font-sans: var(--igd-font-body);
 
-  // Those are the real igniteui logo type colors not related to the palette
-  --igd-logo-type: light-dark(#27265f, #fff);
+  // Fallbacks keep the pre-1.3.0 values for a site that loads an older ig-design-system.
+  --igd-logo-type: var(--igd-logo-foreground, light-dark(#27265f, #fff));
 
   --igd-accent: var(--igd-color-background-action);
   --igd-illustration: var(--igd-accent);
@@ -183,7 +183,7 @@
    Background and text colours come from the Shiki theme (src/code-theme).
    ============================================================ */
 :root {
-  --igd-code-border: #{rem(1px)} solid #002b5c;
+  --igd-code-border: #{rem(1px)} solid var(--igd-code-block-border, #002b5c);
   --igd-code-radius: var(--igd-border-radius);
   --igd-code-padding: #{rem(36px)};
   // Fallbacks for a site that loads an ig-design-system older than 1.2.0, which has no code role.
@@ -193,9 +193,9 @@
   --igd-code-margin-bottom: #{rem(26px)};
 
   // Copy button (igc-icon-button), revealed on hover / focus-within.
-  --igd-code-copy-color: #d2dbe8;
-  --igd-code-copy-hover-color: #0176ff;
-  --igd-code-copy-hover-bg: #002b5c;
+  --igd-code-copy-color: var(--igd-code-block-copy-foreground, #d2dbe8);
+  --igd-code-copy-hover-color: var(--igd-code-block-copy-foreground-hover, #0176ff);
+  --igd-code-copy-hover-bg: var(--igd-code-block-copy-background-hover, #002b5c);
   --igd-code-copy-success-color: var(--igd-color-foreground-success-inverse);
   --igd-code-copy-inset: #{rem(12px)};
 }

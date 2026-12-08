@@ -143,8 +143,8 @@
   }
 
   .igd-search-scope-tooltip {
-    --ig-tooltip-background: #d2dbe8;
-    --ig-tooltip-text-color: #112031;
+    --ig-tooltip-background: var(--igd-tooltip-background, #d2dbe8);
+    --ig-tooltip-text-color: var(--igd-tooltip-foreground, #112031);
     --ig-tooltip-border-radius: #{rem(4px)};
 
     &::part(base) {
