@@ -383,33 +383,26 @@ igc-tree[data-variant='sidebar'] {
     // Opaque fill: the badge tints are translucent and vanish on the action-coloured row.
     igc-badge {
       --background-color: var(--igd-color-background-page);
-
-      &.preview {
-        --border-color: var(--igd-on-accent);
-      }
+      --border-color: var(--igd-on-accent);
 
       &.new {
         --text-color: var(--igd-new-color);
         --icon-color: var(--igd-new-color);
-        --border-color: var(--igd-on-accent);
       }
 
       &.updated {
         --text-color: var(--igd-updated-color);
         --icon-color: var(--igd-updated-color);
-        --border-color: var(--igd-on-accent);
       }
 
       &.premium {
         --text-color: var(--igd-premium-color);
         --icon-color: var(--igd-premium-color);
-        --border-color: var(--igd-on-accent);
       }
 
       &.opensource {
         --text-color: var(--igd-opensource-color);
         --icon-color: var(--igd-opensource-color);
-        --border-color: var(--igd-on-accent);
       }
     }
   }
