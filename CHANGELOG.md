@@ -15,6 +15,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 ### Fixed
 
 - `DocsTree`: a badge on the current page's sidebar row takes the page background as its fill, so its label reads at 5.4:1 or more. Before, the translucent tint let the blue row show through and the label measured 1.3:1 ([#216](https://github.com/IgniteUI/igniteui-astro-components/pull/216)).
+- `Sample`: a demo that keeps booting after its frame loads, such as a Blazor sample, can keep the widget's loading indicator until it renders (`igd-sample-pending`, then `igd-sample-ready`), so the reader sees one indicator. With no `igd-sample-ready` within 12 s of loading, the widget hides its indicator and posts `igd-sample-pending-release` so the demo shows its own. Before, the demo's own indicator showed on top of the widget's ([#192](https://github.com/IgniteUI/igniteui-astro-components/pull/192)).
 
 ## 2.0.0
 
