@@ -103,7 +103,7 @@
     "@shikijs/themes": "^4.4.3",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
-    "ig-design-system": "^1.3.0",
+    "ig-design-system": "^1.4.0",
     "jsdom": "^30.1.1",
     "satteri": "^0.10.5",
     "shiki": "^4.4.0"
