@@ -16,6 +16,7 @@ import DocsLayout from 'igniteui-astro-components/layouts/DocsLayout.astro';
 | `description`     | `string \| null` | —              | `<meta name="description">` value.                                                                            |
 | `keywords`        | `string \| null` | —              | `<meta name="keywords">` value.                                                                               |
 | `hasSidebar`      | `boolean`        | `true`         | Renders the sidebar rail when `true`. Provide content via `<… slot="sidebar">`.                               |
+| `hasToc`          | `boolean`        | `true`         | Renders the `toc` slot when `true`.                                                                           |
 | `currentSlug`     | `string`         | `''`           | Slug of the current page — used for the breadcrumb above the content.                                         |
 | `siteTitle`       | `string`         | virtual module | Override the site name used in `<title>` and the breadcrumb. Use this when not running `siteMetaIntegration`. |
 | `license`         | `string`         | —              | `license` frontmatter value. `'commercial'` shows a Premium badge, `'MIT'` an Open Source badge.              |
@@ -26,12 +27,6 @@ import DocsLayout from 'igniteui-astro-components/layouts/DocsLayout.astro';
 | `versions`        | `string[]`       | —              | Entries for the sub-header version selector. Hidden when omitted.                                             |
 | `selectedVersion` | `string`         | —              | Currently selected version (must match one of `versions`).                                                    |
 | `versionLabel`    | `string`         | `'Version'`    | `aria-label` of the sub-header version selector (not a visible label).                                        |
-| `showThemeToggle` | `boolean`        | `false`        | Forwarded to `DocsSubHeader`, which does not render a toggle; no effect today.                                |
-| `themeStorageKey` | `string`         | `'docs-theme'` | Forwarded to `DocsSubHeader` and unused; the layout's restore script reads the `'docs-theme'` key only.       |
-
-`hasToc` (`boolean`, default `true`) is also read at runtime and hides the `toc`
-slot when `false`, but it is not yet declared in the `Props` interface (issue #161), so
-TypeScript consumers must spread it in (`{...{ hasToc: false }}`).
 
 ## Slots
 
@@ -46,9 +41,10 @@ TypeScript consumers must spread it in (`{...{ hasToc: false }}`).
 
 ## What the layout brings in
 
-- `styles/theme.scss` (the package's global stylesheet) and the JetBrains Mono
-  variable font from `@fontsource-variable/jetbrains-mono`. You do not need to
-  import either yourself.
+- `styles/theme.scss` (the package's global stylesheet) and the
+  `ig-design-system` `fonts.css`, `tokens.css` and `theme.css`, which bring the
+  body, display and JetBrains Mono faces. You do not need to import them
+  yourself.
 - `GlobalNavBar`, `DocsSubHeader`, `DocsBreadcrumb`, `LicenseIndicator`,
   `CopyCode` and `GlobalFooter`.
 - `<html data-theme="light|dark">`, restored from `localStorage` before paint.
@@ -155,9 +151,9 @@ with `data-igd-footer`, persisted across navigations. See
 ## Virtual module dependencies
 
 `DocsLayout` imports from two virtual modules. Supply them with a Vite plugin
-(see [Quick start](../../../README.md#quick-start) step 2; `siteMetaIntegration`
-does not emit `packages` and `selectedPackage`, so it cannot provide them
-today):
+(see [Quick start](../../../README.md#quick-start) step 2). `siteMetaIntegration()`
+emits every `site-meta` name, but it cannot provide the modules until #158 is
+fixed:
 
 | Module                            | Used for                                                                                                     | Can be overridden by prop                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |

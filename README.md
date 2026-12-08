@@ -99,9 +99,9 @@ export default defineConfig({
 module level, and the first three also import `virtual:docs-template/nav-html`,
 so both modules must resolve wherever those components appear (an MDX page
 that uses `<DoDont>` included). Stub them with a Vite plugin. Every name below
-must be exported: `DocsSubHeader` imports `packages` and `selectedPackage`,
-which `siteMetaIntegration()` does not emit, so the integration cannot provide
-these modules today (see [The reference integration](#the-reference-integration)).
+must be exported. `siteMetaIntegration()` emits all of them too, but it cannot
+provide these modules until #158 is fixed (see
+[The reference integration](#the-reference-integration)).
 
 ```ts
 // astro.config.ts (continued)
@@ -247,21 +247,36 @@ authored without imports.
 sidebar from a JSON TOC, static images, remark/rehype pipeline, Pagefind index,
 `llms.txt` generation, the Infragistics chrome). It is the origin of the docs
 repo's integration, but it is **not usable as-is today**: it injects route files
-that are not in this package (#158), it imports `pagefind` without declaring it
-(#157), its `site-meta` module lacks the `packages` and `selectedPackage`
-exports `DocsSubHeader` imports, and it registers no middleware. Treat it as
-reference code until those issues are closed.
+that are not in this package (#158), it needs the optional peer `pagefind`
+installed, and it registers no middleware. Treat it as reference code until
+those issues are closed.
 
 ---
 
 ## Fonts
 
-`DocsLayout` imports the **JetBrains Mono** variable font from
-`@fontsource-variable/jetbrains-mono` (self-hosted, no CDN request) and
-`styles/theme.scss` sets `--font-mono: 'JetBrains Mono Variable'` on `:root`.
-The sans-serif stack is the Infragistics brand font through
-`--igd-font-sans`, and code uses `--igd-font-mono`. Override either custom
-property to change the fonts site-wide.
+Every font comes from the design system, and `DocsLayout` loads its
+`fonts.css` (self-hosted, no CDN request). Body text is **DM Sans**
+(`--igd-font-body`), headings are **Plus Jakarta Sans** (`--igd-font-display`)
+and code is **JetBrains Mono** (`--igd-font-mono`). `--igd-font-sans` is an
+alias of `--igd-font-body`. Override a custom property in the host site to
+change a font site-wide. A site without `DocsLayout` imports
+`ig-design-system/fonts.css` itself, or leaves it out when it already loads
+the three faces.
+
+---
+
+## Design system
+
+`DocsLayout` loads the Infragistics design system before `styles/theme.scss`:
+the engine palette (`--ig-*`), the semantic tokens (`--igd-color-*`,
+`--igd-space-*`, `--igd-radius-*`, `--igd-shadow-*`) and its `docs` type set,
+selected with `data-igd-type="docs"` on `<html>`. Components read semantic
+tokens, so a colour has the right value in the light and the dark theme without
+`light-dark()`.
+
+The design system is the `ig-design-system` npm package, a dependency of this
+one. `npm run check:design-system` checks `src` against its rules.
 
 ---
 
@@ -325,10 +340,9 @@ const sidebar: SidebarEntry[] = [
 | `packages`        | `virtual:docs-template/site-meta` → `packages`        |
 | `selectedPackage` | `virtual:docs-template/site-meta` → `selectedPackage` |
 
-`siteTitle`, `productLinks` and `sidebarItems` are accepted and read from the
-virtual module as fallbacks, but nothing in the sub-header renders them any
-more (the breadcrumb moved to `DocsBreadcrumb`, the product links markup is
-commented out). See the [DocsSubHeader README](src/components/DocsSubHeader/README.md).
+The sub-header takes no breadcrumb or product-link props; the breadcrumb is
+`DocsBreadcrumb`, rendered by `DocsLayout` from its `currentSlug` and `siteTitle`.
+See the [DocsSubHeader README](src/components/DocsSubHeader/README.md).
 
 ```astro
 ---
@@ -572,7 +586,7 @@ Every component is reachable through an explicit subpath in
 [`src/index.ts`](./src/index.ts) which re-exports the runtime helpers only —
 `.astro` files must always be imported via their full subpath because Astro
 components are not plain ES modules. The barrel re-exports `./integration`,
-which imports `pagefind` (not a declared dependency, #157), so a bare import
+which imports `pagefind` (an optional peer dependency), so a bare import
 fails to resolve unless the host installs `pagefind`. Import the subpaths you
 need (`igniteui-astro-components/sidebar`, `.../platform`, `.../lib/types`, …)
 instead of the bare package.

@@ -1,0 +1,13 @@
+// Sets an element in an ig-design-system type role: @include type.role('body-md').
+@mixin role($role) {
+  @each $property
+    in (font-family, font-size, font-weight, line-height, letter-spacing, text-transform)
+  {
+    #{$property}: var(--igd-type-#{$role}-#{$property});
+  }
+
+  // Upright, so a role inside <em> or an italic quote keeps its face; the roles have no font-style.
+  font-style: normal;
+
+  @content;
+}
