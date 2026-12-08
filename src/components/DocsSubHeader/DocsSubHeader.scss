@@ -164,8 +164,8 @@
 
   #package-tooltip,
   .igd-package-select-tooltip {
-    --ig-tooltip-background: var(--igd-tooltip-background);
-    --ig-tooltip-text-color: var(--igd-tooltip-foreground);
+    --ig-tooltip-background: var(--igd-tooltip-background, #d2dbe8);
+    --ig-tooltip-text-color: var(--igd-tooltip-foreground, #112031);
     --ig-tooltip-border-radius: #{rem(4px)};
 
     &::part(base) {
