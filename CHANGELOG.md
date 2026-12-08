@@ -8,7 +8,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ### Changed
 
-- The `ig-design-system` dependency is `^1.4.0`, so a site gets the design system's latest tokens: `--igd-tile-9`, `--igd-tile-10` and the `--igd-color-border-<status>` borders. No component reads them yet, and no existing token changes value. Before, the range started at 1.3.0 (#PR).
+- The `ig-design-system` dependency is `^1.4.0`, so a site gets the design system's latest tokens: `--igd-tile-9`, `--igd-tile-10` and the `--igd-color-border-<status>` borders. No component reads them yet, and no existing token changes value. Before, the range started at 1.3.0 ([#218](https://github.com/IgniteUI/igniteui-astro-components/pull/218)).
 
 ## 2.0.1
 
