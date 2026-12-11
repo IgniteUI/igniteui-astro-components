@@ -65,18 +65,6 @@ const ctx = Astro.locals.platformContext as PlatformContext;
 const { prefix, apiPackages } = ctx;
 const label = Astro.props.label;
 
-function getIndexedDisplayName(
-  resolvedName: string,
-  displayBaseName: string,
-  type: string,
-  classSuffix?: string,
-) {
-  if (resolvedName === type) return type;
-  if (classSuffix && resolvedName === `${type}${classSuffix}`) return type;
-  if (classSuffix && resolvedName === `${displayBaseName}${classSuffix}`) return type;
-  return displayBaseName;
-}
-
 let url: string;
 let displayLabel: string;
 let renderCode: boolean;
@@ -131,14 +119,9 @@ if (Astro.props.kind === 'sass') {
   if (indexed.status === 'resolved') {
     url = indexed.url;
     renderLink = true;
-    const indexedDisplay = getIndexedDisplayName(
-      indexed.symbolName,
-      baseType,
-      type,
-      pkgConfig.classSuffix,
-    );
     displayLabel =
-      label ?? (indexed.memberName ? `${indexedDisplay}.${indexed.memberName}` : indexedDisplay);
+      label ??
+      (indexed.memberName ? `${indexed.symbolName}.${indexed.memberName}` : indexed.symbolName);
   } else if (indexed.status === 'ambiguous') {
     const symbol = member ? `${type}.${member}` : type;
     throw new Error(
