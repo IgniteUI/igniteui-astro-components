@@ -113,7 +113,7 @@
     "@types/jsdom": "^30.0.0",
     "astro": "^7.3.5",
     "husky": "^9.1.7",
-    "igniteui-theming": "^30.2.0",
+    "igniteui-theming": "^30.4.2",
     "igniteui-webcomponents": "^7.4.1",
     "lint-staged": "^17.6.0",
     "oxlint": "^1.86.0",
