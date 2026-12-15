@@ -295,8 +295,9 @@ ${'---'}
     Each caption is the panel's label followed by its description. The <code>do</code> and
     <code>dont</code> slots take rich content, so links and inline code work as they do anywhere
     else in a topic. The panels sit in a two-column grid that collapses to one column as soon as the
-    container can no longer fit two panels at <code>--igd-dodont-min-panel-width</code> (400px by
-    default) — it responds to the space it is given, not to the viewport.
+    container can no longer fit two panels at <code>--igd-dodont-min-panel-width</code> (330px by
+    default, so screenshots shrink from 360px to 290px first) — it responds to the space it is
+    given, not to the viewport.
   </p>
   <Code code={usageDefault} lang="astro" theme={igCodeTheme} wrap />
   <DoDont

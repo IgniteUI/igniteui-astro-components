@@ -1,4 +1,5 @@
 @use 'igniteui-theming/sass/typography' as *;
+@use '../../styles/global/type';
 @use '../../styles/global/breakpoints' as *;
 
 /*
@@ -19,7 +20,7 @@ igc-tree {
   --ig-size: 1;
 
   position: relative;
-  padding-inline: rem(12px);
+  padding-inline: var(--igd-space-inset-sm);
 }
 
 // TODO KEEP THIS IF WEE NEED ADDITIONAL VISUAL INDICATOR FOR THE TOC
@@ -93,7 +94,7 @@ igc-tree[data-variant='sidebar'] {
     --igc-tree-indentation-size: var(--docs-tree-indent);
 
     &::part(wrapper) {
-      border-radius: rem(4px);
+      border-radius: var(--igd-radius-control);
     }
 
     // The label part is `width: 100%`, which would otherwise make the
@@ -104,11 +105,11 @@ igc-tree[data-variant='sidebar'] {
   }
 
   igc-tree-item + igc-tree-item[data-has-children] {
-    margin-block-start: rem(4px);
+    margin-block-start: var(--igd-space-stack-2xs);
   }
 
   .docs-tree-label {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       margin-block: 0;
       line-height: rem(20px);
     }
@@ -117,17 +118,17 @@ igc-tree[data-variant='sidebar'] {
   // ── Group rows ──────────────────────────────────────────────────────────
   igc-tree-item[aria-expanded] {
     &::part(wrapper):hover {
-      background-color: var(--ig-gray-50);
+      background-color: var(--igd-color-background-subtle);
     }
 
     .docs-tree-group {
-      padding-block: rem(8px);
+      padding-block: var(--igd-space-inset-xs);
     }
   }
 
   igc-tree-item[aria-expanded][active] {
     &::part(wrapper) {
-      background-color: var(--ig-gray-50);
+      background-color: var(--igd-color-background-subtle);
     }
   }
 
@@ -142,23 +143,23 @@ igc-tree[data-variant='sidebar'] {
   igc-tree-item:not([data-has-children]) {
     &::part(wrapper):hover,
     &:has(.docs-tree-link:focus)::part(wrapper) {
-      background-color: var(--ig-gray-50);
+      background-color: var(--igd-color-background-subtle);
     }
   }
 
   // Leaves directly under a root group are primary entries (dark text);
   // deeper leaves inherit the muted default foreground.
   igc-tree-item[data-depth='1']:not([data-has-children]) {
-    --foreground: light-dark(var(--ig-gray-900), var(--ig-gray-600));
-    --foreground-active: light-dark(var(--ig-gray-900), var(--ig-gray-50));
-    --foreground-hover: light-dark(var(--ig-gray-900), var(--ig-gray-50));
+    --foreground: var(--igd-color-foreground-heading);
+    --foreground-active: var(--igd-color-foreground-heading);
+    --foreground-hover: var(--igd-color-foreground-heading);
   }
 }
 
 igc-tree[data-variant='toc'] {
   igc-tree-item[data-depth='0']::part(label) {
     font-weight: 600 !important;
-    color: var(--ig-gray-900);
+    color: var(--igd-color-foreground-heading);
   }
 
   igc-tree-item:not([data-has-children]) {
@@ -166,11 +167,11 @@ igc-tree[data-variant='toc'] {
   }
 
   igc-tree-item:not([data-depth='0'], [data-has-children]) {
-    margin-left: rem(16px);
+    margin-left: var(--igd-space-gap-md);
   }
 
   igc-tree-item[data-depth='0'] {
-    margin-block: rem(16px) 0;
+    margin-block: var(--igd-space-stack-md) 0;
   }
 
   igc-tree-item::part(wrapper) {
@@ -186,18 +187,18 @@ igc-tree[data-variant='toc'] {
 igc-tree-item {
   --igc-tree-indentation-size: 0;
   --background: transparent;
-  --foreground: light-dark(var(--ig-gray-600), var(--ig-gray-400));
+  --foreground: var(--igd-color-foreground-subtle);
   --background-selected: transparent;
   --background-active: transparent;
-  --foreground-active: light-dark(var(--ig-gray-600), var(--ig-gray-400));
-  --foreground-hover: light-dark(var(--ig-gray-600), var(--ig-gray-400));
-  --hover-background: light-dark(var(--ig-gray-600), var(--ig-gray-400));
+  --foreground-active: var(--igd-color-foreground-subtle);
+  --foreground-hover: var(--igd-color-foreground-subtle);
+  --hover-background: var(--igd-color-background-subtle);
   --background-disabled: transparent;
   --hover-color: transparent;
   --hover-selected-color: transparent;
   --background-active-selected: transparent;
   --foreground-selected: transparent;
-  --foreground-active-selected: light-dark(var(--ig-gray-600), var(--ig-gray-400));
+  --foreground-active-selected: var(--igd-color-foreground-subtle);
   //--ig-tree-size: #{rem(32px)};
 
   a {
@@ -219,7 +220,7 @@ igc-tree-item {
 
 igc-tree:not([data-variant='toc']) {
   igc-tree-item::part(wrapper) {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       margin-block: 0;
     }
 
@@ -229,7 +230,7 @@ igc-tree:not([data-variant='toc']) {
 
 igc-tree[data-variant='toc'] {
   igc-tree-item::part(wrapper) {
-    @include type-style('body-2') {
+    @include type.role('body-md') {
       margin-block: 0;
     }
   }
@@ -289,16 +290,16 @@ igc-tree-item[aria-expanded='false'] > [slot='label'] {
 igc-tree-item[aria-expanded='true'] > [slot='label'] {
   .tree-expand-icon {
     transform: rotate(0deg);
-    color: light-dark(var(--ig-gray-800), var(--ig-gray-300));
+    color: var(--igd-color-foreground-default);
   }
 }
 
 igc-tree-item[data-has-children] {
-  --foreground: light-dark(var(--ig-gray-900), var(--ig-gray-600));
-  --foreground-selected: light-dark(var(--ig-gray-900), var(--ig-gray-600));
-  --foreground-active-selected: light-dark(var(--ig-gray-900), var(--ig-gray-600));
-  --foreground-active: light-dark(var(--ig-gray-900), var(--ig-gray-50));
-  --foreground-hover: light-dark(var(--ig-gray-900), var(--ig-gray-50));
+  --foreground: var(--igd-color-foreground-heading);
+  --foreground-selected: var(--igd-color-foreground-heading);
+  --foreground-active-selected: var(--igd-color-foreground-heading);
+  --foreground-active: var(--igd-color-foreground-heading);
+  --foreground-hover: var(--igd-color-foreground-heading);
 }
 
 // This are the igc-tree-item that dont have igc-tree-item inside
@@ -306,7 +307,7 @@ igc-tree-item:not([data-has-children]) {
   &::part(wrapper) {
     --size: auto;
 
-    margin-block: rem(2px) !important;
+    margin-block: var(--igd-space-stack-3xs) !important;
   }
 }
 
@@ -333,11 +334,11 @@ igc-tree-item:not([data-has-children]):hover .docs-tree-label {
 
 .igd-label-and-badge {
   position: relative;
-  padding-block: rem(8px);
+  padding-block: var(--igd-space-inset-xs);
   padding-inline-start: calc(
     var(--docs-tree-row-inset, #{rem(6px)}) + var(--docs-tree-leaf-inset, #{rem(6px)})
   );
-  padding-inline-end: rem(8px);
+  padding-inline-end: var(--igd-space-inset-xs);
   height: 100%;
   z-index: -1;
 
@@ -379,37 +380,29 @@ igc-tree[data-variant='sidebar'] {
       color: var(--igd-on-accent);
     }
 
+    // Opaque fill: the badge tints are translucent and vanish on the action-coloured row.
     igc-badge {
-      &.preview {
-        --border-color: var(--igd-on-accent);
-      }
+      --background-color: var(--igd-color-background-page);
+      --border-color: var(--igd-on-accent);
 
       &.new {
-        --background-color: var(--igd-new-bg);
         --text-color: var(--igd-new-color);
         --icon-color: var(--igd-new-color);
-        --border-color: var(--igd-on-accent);
       }
 
       &.updated {
-        --background-color: var(--igd-updated-bg);
         --text-color: var(--igd-updated-color);
         --icon-color: var(--igd-updated-color);
-        --border-color: var(--igd-on-accent);
       }
 
       &.premium {
-        --background-color: var(--igd-premium-bg);
         --text-color: var(--igd-premium-color);
         --icon-color: var(--igd-premium-color);
-        --border-color: var(--igd-on-accent);
       }
 
       &.opensource {
-        --background-color: var(--igd-opensource-bg);
         --text-color: var(--igd-opensource-color);
         --icon-color: var(--igd-opensource-color);
-        --border-color: var(--igd-on-accent);
       }
     }
   }
@@ -419,10 +412,10 @@ igc-tree[data-variant='sidebar'] {
   overflow: hidden;
 
   igc-tree-item[data-has-children] {
-    --foreground: light-dark(var(--ig-gray-900), var(--ig-gray-600));
-    --foreground-selected: light-dark(var(--ig-gray-900), var(--ig-gray-600));
-    --foreground-active-selected: light-dark(var(--ig-gray-900), var(--ig-gray-600));
-    --foreground-active: light-dark(var(--ig-gray-900), var(--ig-gray-50));
+    --foreground: var(--igd-color-foreground-heading);
+    --foreground-selected: var(--igd-color-foreground-heading);
+    --foreground-active-selected: var(--igd-color-foreground-heading);
+    --foreground-active: var(--igd-color-foreground-heading);
   }
 }
 
@@ -431,7 +424,8 @@ igc-tree[data-variant='toc'] {
   .docs-tree-link[aria-current='true'] {
     color: var(--igd-accent);
 
-    + .docs-tree-label {
+    /* General sibling: a heading with children has the expand icon between the link and the label. */
+    ~ .docs-tree-label {
       color: var(--igd-accent);
     }
   }

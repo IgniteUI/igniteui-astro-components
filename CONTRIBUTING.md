@@ -38,10 +38,11 @@ page.
   (`scripts/sample-widget.test.mjs` is the pattern) and `scripts/llms.test.mjs`,
   which keeps the agent-facing docs honest (see below).
 
-`npm run playground:check` runs `astro check` over the playground only
-(`playground/tsconfig.json` includes `playground/src`, not `../src`). Nothing
-type-checks `src/` yet: widening the include reports 21 errors, among them
-#161, so it is a follow-up.
+`npm run playground:check` runs `astro check` over `src/` and the playground
+(`playground/tsconfig.json` includes both), so a type error in a component
+fails CI. The virtual modules resolve through `src/virtual-modules.d.ts`, which
+stays a global script (no top-level import) so its `declare module` blocks are
+ambient.
 
 ## Lint, format and the pre-commit hook
 
@@ -151,13 +152,34 @@ only the components and styles.
   tests), `npm test`, `npm run lint`, `npm run playground:check`,
   `npm run playground:build` and CodeQL. PRs are squash-merged.
 
+## Changelog
+
+`CHANGELOG.md` lists every change a consumer site can see. A PR that changes
+what a site renders, what it imports, a prop, a custom property, an env key, a
+dependency or a peer dependency adds a line under `## Unreleased`, in the same
+PR, under one of these headings:
+
+- **Breaking**: a site must change something to keep working or keep its look.
+  Also tick "Breaking change" and fill in **Consumer impact**.
+- **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed**.
+
+Each line states the behaviour after the change, from the site's side, names
+the component, prop or file, says what it was before when that helps, and
+links the PR: "`Sample` takes `chrome` to set what it draws around the demo
+([#148](…))." Tests, CI, tooling, the playground and docs for contributors do
+not need a line.
+
 ## Releases
 
-1. Merge to `master`.
-2. Create a GitHub Release with a tag of the form `1.7.0` (no `v` prefix; the
-   workflow strips one if present). Write the consumer-facing notes in the
-   release body, because there is no CHANGELOG file.
-3. The **Release** workflow checks out the tag, sets `package.json#version` from
+1. Pick the version from `## Unreleased` in `CHANGELOG.md`: major when it has
+   a **Breaking** heading, minor when it has **Added** or **Deprecated**, patch
+   otherwise.
+2. Open a PR `chore(release): X.Y.Z` that renames `## Unreleased` to
+   `## X.Y.Z` and adds an empty `## Unreleased` above it. Merge it.
+3. Create a GitHub Release with a tag of the form `1.7.0` (no `v` prefix; the
+   workflow strips one if present) and paste that version's section as the
+   release body.
+4. The **Release** workflow checks out the tag, sets `package.json#version` from
    it (the committed version is a placeholder) and runs
    `npm publish --provenance`. It can also be dispatched by hand with a tag.
 

@@ -29,8 +29,6 @@ import Sample from 'igniteui-astro-components/components/mdx/Sample.astro';
 | `noBorder`        | `boolean`                        | `true`                               | Drop the 1px border drawn around the iframe/container. Pass `noBorder={false}` to draw it — recommended whenever the tabs, the footer or the `fullscreenBtn` bar render.                                                                                                                                                                                                                                                                       |
 | `noBackground`    | `boolean`                        | `true` (`false` with a theme picker) | Hide the grid-pattern backdrop drawn behind the iframe, keeping the container fully transparent. Pass `noBackground={false}` to show it. Defaults to `false` when a theme picker renders (`showThemePicker` with `widget` or `demo`), so a demo whose theme and mode the reader can switch has a surface of its own. An explicit value always wins.                                                                                            |
 | `whiteBackground` | `boolean`                        | `false`                              | Paint the backdrop behind the iframe pure white (`#fff`) instead of the default light gray. Only the light side changes — dark mode (the site's, or the in-sample theming widget's) is left as is. Implies a painted background, so it also overrides the transparency `noBackground` leaves behind in light mode.                                                                                                                             |
-| `iframeOnly`      | `boolean`                        | `false`                              | **Deprecated**, removed in 2.0.0. Use `chrome="bare"`. See [Deprecated props](#deprecated-props).                                                                                                                                                                                                                                                                                                                                              |
-| `hideCode`        | `boolean`                        | `false`                              | **Deprecated**, removed in 2.0.0. Use `chrome="demo"`. See [Deprecated props](#deprecated-props).                                                                                                                                                                                                                                                                                                                                              |
 
 ## Chrome
 
@@ -44,17 +42,15 @@ import Sample from 'igniteui-astro-components/components/mdx/Sample.astro';
 
 A modifier the chrome ignores, or a `chrome` value that is not one of the three, logs a build warning. The types only reject an unknown `chrome` value: they accept every modifier with every chrome, as MDX, where most samples live, is not type-checked anyway.
 
-### Deprecated props
+### Removed props
 
-`iframeOnly` and `hideCode`, the 1.x spellings of `chrome="bare"` and `chrome="demo"`, still work, but they are deprecated and 2.0.0 removes them. Editors strike them through, and each sample that uses one logs a build warning, once per build, that names the replacement:
+2.0.0 removed `iframeOnly` and `hideCode`, the 1.x spellings of `chrome="bare"` and `chrome="demo"`. A sample that still passes one stops the build with a message that names the replacement:
 
-| Deprecated                 | Use instead                   |
+| Removed                    | Use instead                   |
 | -------------------------- | ----------------------------- |
 | `iframeOnly`               | `chrome="bare"`               |
 | `iframeOnly fullscreenBtn` | `chrome="bare" fullscreenBtn` |
 | `hideCode`                 | `chrome="demo"`               |
-
-As in 1.x, `iframeOnly` wins over `hideCode`. A valid `chrome` wins over both, and the warning says the deprecated prop is ignored. A `chrome` that is not one of the three is ignored itself, so the deprecated prop still applies.
 
 ## Clicks beside the demo
 

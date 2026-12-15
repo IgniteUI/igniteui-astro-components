@@ -35,6 +35,16 @@ docs sites, api-docs and the blog: say what they must do after upgrading, if
 anything.
 -->
 
+## Changelog
+
+<!--
+A change a consumer site can see adds a line under "## Unreleased" in
+CHANGELOG.md (see CONTRIBUTING.md, "Changelog"). Tests, CI, tooling and the
+playground need none.
+-->
+
+- [ ] `CHANGELOG.md` has a line under Unreleased, or consumers see no change.
+
 ## Screenshots
 
 <!-- Optional. Welcome for visual changes (before/after, light and dark). -->
