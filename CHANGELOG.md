@@ -6,6 +6,12 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ## Unreleased
 
+## 2.0.2
+
+### Fixed
+
+- `Sample`: with `showThemePicker`, "Open in full screen" opens the demo with the theme and mode picked in the docs. The link carries them as the `igd-theme` and `igd-mode` query parameters (`…/grids/grid/overview?igd-theme=material&igd-mode=dark`) and follows every change; `system` is sent as the resolved `light` or `dark`. A sample browser that does not read the parameters ignores them. Before, the demo opened with its default theme ([#203](https://github.com/IgniteUI/igniteui-astro-components/pull/203)).
+
 ## 2.0.1
 
 ### Changed
