@@ -46,7 +46,7 @@ ambient.
 
 ## Lint, format and the pre-commit hook
 
-- `npm run lint` runs oxlint; `npm run format:check` runs Prettier.
+- `npm run lint` runs oxlint, then stylelint with `ig-design-system/stylelint`, which reports px in `src/` and `playground/` styles; `npm run format:check` runs Prettier.
 - The husky pre-commit hook runs lint-staged: `oxlint --fix` on scripts and
   `.astro` files, `prettier --write` on those plus JSON, Markdown, SCSS and
   YAML. Only staged files are touched. `.txt` files have no Prettier parser and
