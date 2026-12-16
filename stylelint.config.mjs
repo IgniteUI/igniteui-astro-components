@@ -1,6 +1,11 @@
 /** @type {import("stylelint").Config} */
 export default {
   extends: ['ig-design-system/stylelint'],
-  // Build output.
-  ignoreFiles: ['playground/dist/**', '**/.astro/**'],
+  ignoreFiles: [
+    // Build output.
+    'playground/dist/**',
+    '**/.astro/**',
+    // Stand-ins for demos from other repos, which Sample renders in an iframe.
+    'playground/src/pages/mock-demo*.astro',
+  ],
 };

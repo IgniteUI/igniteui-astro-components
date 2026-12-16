@@ -52,7 +52,7 @@ Before writing or changing a style, read `node_modules/ig-design-system/llms.txt
 - Padding takes `--igd-space-inset-*`, vertical margins `--igd-space-stack-*`, gaps and inline margins `--igd-space-gap-*`.
 - Text in the action colour is `--igd-color-foreground-action`; `--igd-color-background-action` is for fills, with `--igd-color-foreground-on-action` as the label.
 - Widths, heights and offsets are not tokens. Type them.
-- Sizes are rem, or em in a media query; never px. Divide px by 16. A hairline is `var(--igd-border-width-default)`. `npm run lint:css` runs stylelint with `ig-design-system/stylelint` and reports any px; a px that has to stay gives its reason: `/* stylelint-disable-next-line unit-disallowed-list -- <reason> */`.
+- Sizes are rem, or em in a media query; never px. Divide px by 16. A hairline is `var(--igd-border-width-default)`. `npm run lint:css` runs stylelint with `ig-design-system/stylelint` and reports any px; a px that has to stay gives its reason: `/* stylelint-disable-next-line unit-disallowed-list -- <reason> */`. The demos `Sample` renders in an iframe come from other repos and keep their own units; the playground's `mock-demo*` pages stand in for them and are not linted.
 - When no token fits, do not invent a value. Say which token is missing; it is added in the design system.
 - The docs sites use the smaller type set: `DocsLayout` sets `data-igd-type="docs"` on `<html>`.
 

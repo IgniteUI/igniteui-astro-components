@@ -18,25 +18,25 @@
       /* No padding around the demo itself — spacing comes from the host <Sample>. */
       .cards {
         display: grid;
-        gap: 0.75rem;
+        gap: 12px;
         grid-template-columns: repeat(3, 1fr);
       }
       .card {
-        padding: 1.25rem 1rem;
-        border-radius: 0.5rem;
+        padding: 20px 16px;
+        border-radius: 8px;
         background: linear-gradient(135deg, #eef2ff, #f5f3ff);
-        border: 0.0625rem solid #e0e7ff;
+        border: 1px solid #e0e7ff;
         text-align: center;
         font-weight: 600;
         color: #4338ca;
       }
       /* Reflows as the iframe (its own viewport) gets narrower. */
-      @media (max-width: 40em) {
+      @media (max-width: 640px) {
         .cards {
           grid-template-columns: repeat(2, 1fr);
         }
       }
-      @media (max-width: 26.25em) {
+      @media (max-width: 420px) {
         .cards {
           grid-template-columns: 1fr;
         }
