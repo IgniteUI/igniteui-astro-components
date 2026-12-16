@@ -26,7 +26,7 @@ igc-tabs.icon-gallery-tabs {
   align-items: center;
   gap: 0.5rem;
   padding: 1rem 0.75rem 0.75rem;
-  border: 1px solid var(--igd-color-border-default);
+  border: var(--igd-border-width-default) solid var(--igd-color-border-default);
   border-radius: 0.625rem;
   background: var(--igd-color-background-card);
   transition:
@@ -35,7 +35,7 @@ igc-tabs.icon-gallery-tabs {
 
   &:hover {
     border-color: var(--igd-color-border-action);
-    box-shadow: 0 2px 8px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
+    box-shadow: 0 0.125rem 0.5rem light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
   }
 }
 
@@ -46,7 +46,7 @@ igc-tabs.icon-gallery-tabs {
   margin-block: var(--igd-space-stack-md);
 
   igc-icon {
-    --size: 28px;
+    --size: 1.75rem;
     color: inherit;
   }
 

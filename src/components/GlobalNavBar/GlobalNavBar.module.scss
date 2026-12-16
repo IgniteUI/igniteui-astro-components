@@ -42,13 +42,13 @@
     font-family: aktiv-grotesk, sans-serif;
 
     :global(.navbar) {
-      border-width: 0 0 1px;
+      border-width: 0 0 var(--igd-border-width-default);
       border-radius: 0;
     }
   }
 
   :global(.globalnav__mobile-menu) {
-    top: -1px;
+    top: calc(-1 * var(--igd-border-width-default));
   }
 
   // Class names below come from the injected headerHtml / static fallback markup.
@@ -64,14 +64,14 @@
 
   :global(.navbar-inverse) {
     background: var(--nav-bg, inherit);
-    min-height: 86px;
+    min-height: 5.375rem;
   }
 
   :global(.fixed_header) {
     position: fixed;
     width: 100%;
-    padding-bottom: 10px;
-    padding-top: 10px;
+    padding-bottom: 0.625rem;
+    padding-top: 0.625rem;
     margin: 0;
     top: 0;
     z-index: 9999;
@@ -90,7 +90,7 @@
     align-items: center;
     font-family: 'aktiv-grotesk', sans-serif;
     color: var(--nav-color, #fff);
-    font-size: 18px;
+    font-size: 1.125rem;
     padding: 0;
 
     span {
@@ -111,7 +111,7 @@
 
   :global(.navbar) :global(.nav.navbar-nav) {
     width: 100%;
-    padding: 16px;
+    padding: 1rem;
     font-size: 0.75rem;
     font-weight: 400;
 
@@ -138,9 +138,9 @@
       text-transform: uppercase;
       font-weight: bold;
       font-size: inherit;
-      margin-left: 10px;
+      margin-left: 0.625rem;
       padding: 0.5em 1.5em;
-      border: 1px solid var(--nav-btn-border, #09f);
+      border: var(--igd-border-width-default) solid var(--nav-btn-border, #09f);
       border-radius: 0;
       transition: all 250ms ease-in-out;
       white-space: nowrap;
@@ -159,7 +159,7 @@
     align-items: center;
 
     a {
-      padding-right: 8px;
+      padding-right: 0.5rem;
       color: #9d9d9d;
       font-size: 0.875rem;
       text-decoration: none;
@@ -179,7 +179,7 @@
   }
 
   :global(.globalnav__logo) {
-    max-height: 48px;
+    max-height: 3rem;
   }
 
   :global(.globalnav__menu) {
@@ -194,14 +194,14 @@
     }
   }
 
-  @media only screen and (min-width: 961px) {
+  @media only screen and (min-width: 60.0625em) {
     [data-mega-menu='true'] :global(.globalnav__primary) :global(.globalnav__wrapper) {
       position: static;
     }
 
     :global(.globalnav__wrapper) {
       max-width: 100%;
-      margin: auto 15px;
+      margin: auto 0.9375rem;
       padding: 0;
     }
 
@@ -213,23 +213,23 @@
     }
   }
 
-  @media only screen and (max-width: 1200px) {
+  @media only screen and (max-width: 75em) {
     :global(.navbar-frameworks) {
       display: none;
     }
   }
 
-  @media only screen and (max-width: 965px) {
+  @media only screen and (max-width: 60.3125em) {
     :global(.navbar-frameworks) {
       display: none;
     }
   }
 
-  @media only screen and (max-width: 767px) {
+  @media only screen and (max-width: #{$bp-mobile-max}) {
     :global(.navbar-frameworks) {
       display: flex;
       justify-content: center;
-      padding-top: 10px;
+      padding-top: 0.625rem;
 
       a {
         font-size: 1rem !important;
@@ -238,7 +238,7 @@
 
     :global(.navbar) :global(.nav.navbar-nav) :global(li.nav__cta) > a {
       margin-left: 0;
-      margin-top: 10px;
+      margin-top: 0.625rem;
     }
   }
 }

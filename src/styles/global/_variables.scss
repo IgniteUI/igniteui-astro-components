@@ -41,7 +41,7 @@
   /** Gap between the sticky header and the heading when clicking a TOC link. */
   --igd-toc-scroll-offset: #{rem(24px)};
   /** Set by DocsToc JS — measured bottom edge of the sticky subheader. */
-  --igd-toc-subheader-bottom: 0px;
+  --igd-toc-subheader-bottom: 0rem;
 
   --sticky-sidebar-top: 0;
 

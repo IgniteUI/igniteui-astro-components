@@ -217,7 +217,7 @@
     dl {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 0.5rem;
 
       padding-inline-start: 0;
 
@@ -305,7 +305,7 @@
         white-space: nowrap;
       }
 
-      border: 1px solid var(--igd-color-background-action);
+      border: var(--igd-border-width-default) solid var(--igd-color-background-action);
       padding: var(--igd-space-inset-xs) var(--igd-space-inset-md);
       border-radius: var(--igd-border-radius);
 

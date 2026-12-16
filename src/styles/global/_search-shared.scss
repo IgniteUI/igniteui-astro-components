@@ -131,8 +131,8 @@
     mark {
       background: transparent;
       color: var(--igd-accent);
-      padding: 0 1px;
-      border-radius: 2px;
+      padding: 0 0.0625rem;
+      border-radius: 0.125rem;
     }
   }
 
@@ -307,12 +307,12 @@
     --border-radius: 0;
 
     &::part(base) {
-      --size: 18px;
+      --size: 1.125rem;
 
       padding: 0;
 
       &::after {
-        border-radius: 4px;
+        border-radius: 0.25rem;
       }
     }
   }
@@ -334,7 +334,7 @@
 
     position: relative;
     isolation: isolate;
-    padding: 1px;
+    padding: 0.0625rem;
     border-radius: rem(11px);
     background: transparent;
     box-sizing: border-box;
@@ -390,7 +390,7 @@
       display: flex;
       align-items: center;
       line-height: 1;
-      font-size: 19px;
+      font-size: 1.1875rem;
     }
   }
   .search-trigger-mobile {
