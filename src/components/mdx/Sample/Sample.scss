@@ -40,10 +40,10 @@ igc-tabs {
 
 // TODO THIS IS A COMPONENT BUG LOG IT
 igc-tab::part(start-scroll-button) {
-  inset-inline-start: -1px;
+  inset-inline-start: calc(-1 * var(--igd-border-width-default));
 }
 igc-tab::part(end-scroll-button) {
-  inset-inline-end: -1px;
+  inset-inline-end: calc(-1 * var(--igd-border-width-default));
 }
 
 igc-tab {
@@ -181,10 +181,10 @@ igc-tab::part(tab-header) {
 
   .sample-loading-indicator {
     position: absolute;
-    inset: var(--sample-container-header-height, 0px) 0 0 0;
+    inset: var(--sample-container-header-height, 0) 0 0 0;
     margin: auto;
-    width: 60px;
-    height: 60px;
+    width: 3.75rem;
+    height: 3.75rem;
     z-index: 1;
     opacity: 0;
     pointer-events: none;

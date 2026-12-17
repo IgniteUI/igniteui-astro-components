@@ -157,7 +157,7 @@
     .docs-sidebar-backdrop {
       opacity: 0.6;
       pointer-events: auto;
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(0.625rem);
     }
   }
 
@@ -196,7 +196,7 @@
   }
 
   .search-decoration {
-    width: 40px;
+    width: 2.5rem;
     aspect-ratio: 1;
 
     .search-trigger {

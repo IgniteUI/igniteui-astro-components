@@ -112,7 +112,7 @@
     aspect-ratio: 1;
     border-radius: var(--igd-radius-control);
     margin-inline-start: var(--igd-space-gap-xs);
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   .igd-badge-container {
@@ -122,7 +122,7 @@
     margin-left: auto;
 
     igc-badge::part(base) {
-      max-height: 20px;
+      max-height: 1.25rem;
     }
   }
 

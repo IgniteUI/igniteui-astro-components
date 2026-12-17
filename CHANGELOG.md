@@ -6,6 +6,10 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ## Unreleased
 
+### Changed
+
+- Component styles are sized in rem, or em in a media query, so spacing, borders, icons and the nav bar grow with the reader's browser text size like the text does. They render the same at the 16px default. Hairlines read `--igd-border-width-default`. The `ig-design-system` dependency is `^1.5.0` ([#220](https://github.com/IgniteUI/igniteui-astro-components/issues/220)).
+
 ### Fixed
 
 - `theme.scss`: the root and body font sizes follow the reader's browser setting, so every `rem` and the body text grow when the reader enlarges their default text. `html` is `100%` and `body` is `0.875rem`, which still override Bootstrap 3's layered `10px` root and `14px` body and render the same at the 16px default. Before, `html { font-size: 16px }` and Bootstrap's body held the text at 16px and 14px whatever the reader set ([#220](https://github.com/IgniteUI/igniteui-astro-components/issues/220)).

@@ -76,8 +76,8 @@ const accentShades = ['A100', 'A200', 'A400', 'A700'] as const;
     gap: 1rem;
     padding: 0.625rem 0.875rem;
     background: var(--ig-gray-50);
-    border: 1px solid var(--ig-gray-100);
-    border-radius: 10px;
+    border: var(--igd-border-width-default) solid var(--ig-gray-100);
+    border-radius: 0.625rem;
   }
 
   .igd-palette__meta {
@@ -111,12 +111,12 @@ const accentShades = ['A100', 'A200', 'A400', 'A700'] as const;
   .igd-palette__swatches,
   .igd-palette__accents {
     display: flex;
-    gap: 3px;
+    gap: 0.1875rem;
   }
 
   .igd-palette__accents {
     padding-inline-start: 0.5rem;
-    border-inline-start: 2px solid var(--ig-gray-200);
+    border-inline-start: 0.125rem solid var(--ig-gray-200);
   }
 
   .igd-palette__swatch {
@@ -124,10 +124,10 @@ const accentShades = ['A100', 'A200', 'A400', 'A700'] as const;
     width: 2.75rem;
     height: 3.5rem;
     flex-shrink: 0;
-    border-radius: 6px;
+    border-radius: 0.375rem;
     /* background and color are applied via inline style */
     /* subtle border makes light swatches visible against the card bg */
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    box-shadow: inset 0 0 0 var(--igd-border-width-default) rgba(0, 0, 0, 0.08);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -141,16 +141,16 @@ const accentShades = ['A100', 'A200', 'A400', 'A700'] as const;
   /* Highlight the 500 "brand" shade */
   .igd-palette__swatch--main {
     box-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.08),
-      0 0 0 2px var(--c),
-      0 0 0 4px var(--ig-gray-50);
+      inset 0 0 0 var(--igd-border-width-default) rgba(0, 0, 0, 0.08),
+      0 0 0 0.125rem var(--c),
+      0 0 0 0.25rem var(--ig-gray-50);
   }
 
   .igd-palette__swatch:hover {
-    transform: translateY(-4px) scale(1.06);
+    transform: translateY(-0.25rem) scale(1.06);
     box-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.12),
-      0 6px 16px rgba(0, 0, 0, 0.15);
+      inset 0 0 0 var(--igd-border-width-default) rgba(0, 0, 0, 0.12),
+      0 0.375rem 1rem rgba(0, 0, 0, 0.15);
     z-index: 2;
   }
 
@@ -158,7 +158,7 @@ const accentShades = ['A100', 'A200', 'A400', 'A700'] as const;
   .igd-palette__swatch::after {
     content: attr(data-var);
     position: absolute;
-    bottom: calc(100% + 6px);
+    bottom: calc(100% + 0.375rem);
     left: 50%;
     transform: translateX(-50%);
     background: var(--ig-gray-900);
@@ -166,8 +166,8 @@ const accentShades = ['A100', 'A200', 'A400', 'A700'] as const;
     font-size: 0.5625rem;
     font-family: var(--igd-font-mono);
     white-space: nowrap;
-    padding: 3px 6px;
-    border-radius: 4px;
+    padding: 0.1875rem 0.375rem;
+    border-radius: 0.25rem;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.1s ease;
