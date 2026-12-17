@@ -14,6 +14,12 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 - `theme.scss`: the root and body font sizes follow the reader's browser setting, so every `rem` and the body text grow when the reader enlarges their default text. `html` is `100%` and `body` is `0.875rem`, which still override Bootstrap 3's layered `10px` root and `14px` body and render the same at the 16px default. Before, `html { font-size: 16px }` and Bootstrap's body held the text at 16px and 14px whatever the reader set ([#220](https://github.com/IgniteUI/igniteui-astro-components/issues/220)).
 
+## 2.0.2
+
+### Fixed
+
+- `Sample`: with `showThemePicker`, "Open in full screen" opens the demo with the theme and mode picked in the docs. The link carries them as the `igd-theme` and `igd-mode` query parameters (`…/grids/grid/overview?igd-theme=material&igd-mode=dark`) and follows every change; `system` is sent as the resolved `light` or `dark`. A sample browser that does not read the parameters ignores them. Before, the demo opened with its default theme ([#203](https://github.com/IgniteUI/igniteui-astro-components/pull/203)).
+
 ## 2.0.1
 
 ### Changed
