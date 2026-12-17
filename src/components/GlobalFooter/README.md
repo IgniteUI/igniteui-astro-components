@@ -17,6 +17,7 @@ import GlobalFooter from 'igniteui-astro-components/components/GlobalFooter.astr
 ## Behaviour
 
 - Fetches the IG footer HTML at build time via `fetchIgNav(lang)`.
+- `lang="jp"` renders nothing: `jp.infragistics.com/navigation` is gone, so nothing is fetched. A Japanese site renders the Japanese site's exported chrome through `igChrome({ snapshot })` instead.
 
 ## Example
 

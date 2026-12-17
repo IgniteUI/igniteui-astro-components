@@ -562,7 +562,8 @@ export interface CreateDocsSiteOptions {
   /**
    * Render the header and footer from a snapshot of the marketing site's
    * exported chrome instead of the legacy fetched one. See
-   * src/chrome/integration.ts. Japanese builds keep the legacy chrome.
+   * src/chrome/integration.ts. A Japanese build needs a snapshot of the Japanese
+   * site's export: it has no legacy chrome.
    */
   chrome?: IgChromeOptions;
   /** Locale for the nav prefetch URL. */
@@ -657,9 +658,10 @@ export function createDocsSite(
   }
 
   // Platform CDN entries come first so site-specific `head` entries can override.
-  // The legacy chrome's own CSS/JS only where that chrome renders.
+  // The legacy chrome's own CSS/JS only where that chrome renders: without a
+  // snapshot, and never on a Japanese build, which has no legacy chrome.
   const platformHead = platform
-    ? getPlatformHead(platform, navLang, { legacyChrome: !chrome || navLang === 'jp' })
+    ? getPlatformHead(platform, navLang, { legacyChrome: !chrome && navLang !== 'jp' })
     : [];
 
   // Auto-configure a Vite dev-server proxy so sample-widget.ts can fetch

@@ -112,10 +112,13 @@ const _cache = new Map<string, IgNavHtml>();
 /**
  * Fetch the Infragistics global nav/footer HTML for the given locale.
  *
- * Performs a single HTTP request to `{igBase}/navigation`, extracts the
+ * Performs a single HTTP request to www.infragistics.com/navigation, extracts the
  * three relevant HTML fragments, strips scripts, and absolutifies URLs.
  * Results are cached per locale so subsequent calls (e.g. from multiple
  * pages using `GlobalNavBarIg`) are free.
+ *
+ * Japanese (`'jp'`) has none: its /navigation page is gone, so it returns
+ * `prefetched: false` without a request (see DocsLayout).
  *
  * Fails gracefully: returns `prefetched: false` with empty strings when the
  * network is unavailable (offline builds, CI without outbound access, etc.)
@@ -123,7 +126,19 @@ const _cache = new Map<string, IgNavHtml>();
 export async function fetchIgNav(lang: NavLang = 'en'): Promise<IgNavHtml> {
   if (_cache.has(lang)) return _cache.get(lang)!;
 
-  const igBase = lang === 'jp' ? 'https://jp.infragistics.com' : 'https://www.infragistics.com';
+  /* jp.infragistics.com/navigation answers 404 since that site moved to Astro.
+   * A Japanese build renders the Japanese site's exported chrome instead
+   * (igChrome); say so once rather than fetch a page that is gone. */
+  if (lang === 'jp') {
+    console.warn(
+      "[igniteui-astro-components] Japanese builds have no fetched header and footer: jp.infragistics.com/navigation no longer exists. Register a snapshot of the Japanese site's export: igChrome({ snapshot }).",
+    );
+    const none: IgNavHtml = { headerHtml: '', uiFooterHtml: '', footerHtml: '', prefetched: false };
+    _cache.set(lang, none);
+    return none;
+  }
+
+  const igBase = 'https://www.infragistics.com';
   const navUrl = `${igBase}/navigation`;
 
   let headerHtml = '';

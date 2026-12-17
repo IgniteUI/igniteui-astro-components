@@ -483,14 +483,17 @@ there.
 
 `DocsLayout` decides per build:
 
-| Build                                       | Renders                                                      | Source                                                          |
-| ------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------- |
-| the site registers `igChrome({ snapshot })` | the **marketing site's exported chrome**                     | the site's snapshot folder; nothing fetched at build or runtime |
-| `navLang: 'jp'`                             | the legacy Japanese chrome (`GlobalNavBar` / `GlobalFooter`) | fetched from `jp.infragistics.com/navigation` at build          |
-| the site does not register `igChrome`       | the legacy chrome (`GlobalNavBar` / `GlobalFooter`)          | fetched from `www.infragistics.com/navigation` at build         |
+| Build                                       | Renders                                             | Source                                                          |
+| ------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| the site registers `igChrome({ snapshot })` | the **marketing site's exported chrome**            | the site's snapshot folder; nothing fetched at build or runtime |
+| the site does not register `igChrome`       | the legacy chrome (`GlobalNavBar` / `GlobalFooter`) | fetched from `www.infragistics.com/navigation` at build         |
 
-Japanese builds stay on the legacy chrome even with `igChrome`, until a
-Japanese fragment is published.
+The site registers the snapshot for the build's language: a Japanese build
+(`navLang: 'jp'`) registers a snapshot of the Japanese site's own export
+(`jp.infragistics.com/assets/chrome/fragment.html`, Marketing-JP-Infragistics).
+Japanese has no legacy chrome: `jp.infragistics.com/navigation` is gone since
+that site moved to Astro, so a Japanese build without a snapshot has no header
+or footer, and the build says so.
 
 ### Using the snapshot
 
@@ -516,8 +519,10 @@ tripwire apply, and writes nothing when the build hash is unchanged.
 The **marketing site's deploy runs it**: after each deploy, its `sync-chrome` job
 (Marketing-Infragistics, `.github/workflows/deploy.yml`) hands each docs repo the
 export it just deployed, runs that repo's script, and opens a PR when the chrome
-changed. Nothing in a docs repo has to reach the marketing site's hosts. To
-sync by hand, run the script locally (see the docs repo's README).
+changed. The Japanese site's deploy (Marketing-JP-Infragistics) does the same
+for igniteui-documentation's Japanese snapshots, `ig-chrome/staging-jp` and
+`production-jp`. Nothing in a docs repo has to reach the marketing sites'
+hosts. To sync by hand, run the script locally (see the docs repo's README).
 
 **2. Register the integration**, with the snapshot for the build's environment:
 
@@ -571,12 +576,12 @@ is skipped and a sync is run locally.
 
 `GlobalNavBar` / `GlobalFooter` and their `/navigation` fetch stay for now:
 
-- **Japanese** has no fragment yet, so Japanese builds use them.
 - **Sites that haven't adopted `igChrome`** keep exactly the behaviour they had,
   so adopting the snapshot is a per-site change, not a breaking release.
 
-Once a Japanese fragment exists and every site using `DocsLayout` has a
-snapshot, the legacy chrome and its fetch can be removed.
+They are English only: Japanese builds use the Japanese site's snapshot. Once
+every site using `DocsLayout` has a snapshot, the legacy chrome and its fetch
+can be removed.
 
 ## Subpath exports
 

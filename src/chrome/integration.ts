@@ -22,9 +22,10 @@
  *     base path: `{base}/_ig-chrome/{build}/…`. Nothing is loaded from the
  *     marketing host at runtime.
  *
- * Japanese builds (`navLang: 'jp'`) keep the legacy fetched chrome until a
- * Japanese fragment is published. Without this integration, DocsLayout keeps
- * its legacy fetched chrome for every language.
+ * The site registers the snapshot for its own language: a Japanese build
+ * (`navLang: 'jp'`) one of the Japanese site's export (jp.infragistics.com).
+ * DocsLayout renders whichever snapshot is registered. Without this integration
+ * it keeps its legacy fetched chrome, which no longer exists for Japanese.
  *
  * SNAPSHOT LAYOUT (written by the consumer's sync script):
  *
