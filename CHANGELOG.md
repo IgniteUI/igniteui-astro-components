@@ -6,6 +6,10 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ## Unreleased
 
+### Fixed
+
+- `theme.scss`: the root and body font sizes follow the reader's browser setting, so every `rem` and the body text grow when the reader enlarges their default text. `html` is `100%` and `body` is `0.875rem`, which still override Bootstrap 3's layered `10px` root and `14px` body and render the same at the 16px default. Before, `html { font-size: 16px }` and Bootstrap's body held the text at 16px and 14px whatever the reader set ([#220](https://github.com/IgniteUI/igniteui-astro-components/issues/220)).
+
 ## 2.0.2
 
 ### Fixed

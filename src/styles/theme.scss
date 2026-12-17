@@ -16,10 +16,9 @@
 // Rule: lower layers lose to higher layers, and unlayered rules beat all layers.
 @layer bootstrap, components;
 
-// Restore browser default (16px). Bootstrap 3 sets html { font-size: 10px }
-// inside @layer(bootstrap) which would break all rem-based sizing without this.
+// Restores the reader's browser font size over Bootstrap 3's layered 10px root.
 html {
-  font-size: 16px;
+  font-size: 100%;
   background: var(--igd-app-bg);
   scroll-padding-top: calc(var(--igd-toc-subheader-bottom) + var(--igd-toc-scroll-offset));
 }
@@ -33,7 +32,9 @@ html:has(#version-select:focus) {
   scroll-padding-top: 0;
 }
 
+// Keeps Bootstrap 3's 14px body text at the default size and lets it follow the reader's setting.
 body {
+  font-size: 0.875rem;
   scrollbar-gutter: stable;
 }
 
