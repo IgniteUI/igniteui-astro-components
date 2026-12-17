@@ -139,8 +139,10 @@ depends on the build:
 | Build                                       | Header / footer                                                  |
 | ------------------------------------------- | ---------------------------------------------------------------- |
 | the site registers `igChrome({ snapshot })` | the marketing site's exported chrome, from the site's snapshot   |
-| `navLang: 'jp'`                             | the legacy chrome fetched from `jp.infragistics.com/navigation`  |
 | otherwise                                   | the legacy chrome fetched from `www.infragistics.com/navigation` |
+
+A Japanese build registers a snapshot of the Japanese site's export; it has no
+legacy chrome (`jp.infragistics.com/navigation` is gone).
 
 With a snapshot, the head part goes into `<head>` (with
 `<meta name="ig-chrome" content="v1 build=…">`), the header into the sticky,

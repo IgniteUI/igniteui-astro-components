@@ -19,6 +19,7 @@ import GlobalNavBar from 'igniteui-astro-components/components/GlobalNavBar.astr
 ## Behaviour
 
 - Fetches the IG header HTML at build time via `fetchIgNav(lang)`.
+- `lang="jp"` renders nothing: `jp.infragistics.com/navigation` is gone, so nothing is fetched. A Japanese site renders the Japanese site's exported chrome through `igChrome({ snapshot })` instead.
 - The nav bar is marked `transition:persist="global-nav-bar"` so it does not re-render during Astro View Transitions navigation.
 
 ## Example

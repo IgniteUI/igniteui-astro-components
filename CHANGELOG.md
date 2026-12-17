@@ -6,6 +6,14 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ## Unreleased
 
+### Breaking
+
+- Japanese builds (`navLang: 'jp'`) render the snapshot the site registers with `igChrome({ snapshot })`, as other builds do. Before, they ignored it and fetched `jp.infragistics.com/navigation`, which answers 404 since that site moved to Astro, so the pages had no header or footer. A site that registers one snapshot for every language now shows that one on its Japanese pages: register a snapshot of the Japanese site's own export (jp.infragistics.com) for Japanese builds instead, as igniteui-documentation does with `ig-chrome/staging-jp` and `production-jp`. api-docs registers its English snapshot for `LOCALE=ja` and adds the legacy navigation.css, footer.css and navigation.js by hand there: give it a Japanese snapshot and drop those.
+
+### Fixed
+
+- Japanese builds no longer fetch `jp.infragistics.com/navigation` or load the legacy chrome's CSS and scripts; without a snapshot, the build says that one is needed. `GlobalNavBar` and `GlobalFooter` with `lang="jp"` render nothing, as they did in practice since that page went away, and `fetchIgNav('jp')` returns no markup without a request.
+
 ## 2.0.2
 
 ### Fixed

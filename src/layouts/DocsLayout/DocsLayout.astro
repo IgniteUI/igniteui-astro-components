@@ -79,15 +79,15 @@ const showGlobalNav = navTheme !== 'none';
 /**
  * The Infragistics header and footer, chosen per build:
  *
- *   1. `navLang: 'jp'` — the legacy chrome fetched from jp.infragistics.com
- *      (GlobalNavBar / GlobalFooter), until a Japanese fragment is published;
- *   2. the site registers igChrome({ snapshot }) — the marketing site's own
- *      exported chrome, from the site's snapshot (src/chrome/integration.ts).
- *      Nothing is fetched at build or at runtime;
- *   3. otherwise — the legacy fetched chrome, unchanged.
+ *   1. the site registers igChrome({ snapshot }) — the marketing site's own
+ *      exported chrome, from the site's snapshot (src/chrome/integration.ts),
+ *      for the build's language: a Japanese build registers the Japanese
+ *      site's. Nothing is fetched at build or at runtime;
+ *   2. otherwise — the legacy chrome fetched from www.infragistics.com
+ *      (GlobalNavBar / GlobalFooter). Japanese has none: its /navigation page
+ *      is gone, so a Japanese build without a snapshot has no header or footer.
  */
-const chromeSnapshot =
-  navLang !== 'jp' && typeof __IG_CHROME__ !== 'undefined' ? __IG_CHROME__ : null;
+const chromeSnapshot = typeof __IG_CHROME__ !== 'undefined' ? __IG_CHROME__ : null;
 const pageTitle = title ? `${title} | ${resolvedSiteTitle}` : resolvedSiteTitle;
 
 type HeadEntry = {
