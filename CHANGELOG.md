@@ -8,7 +8,7 @@ From 2.0.0, a change that makes a consumer site change something to keep working
 
 ### Fixed
 
-- `DocsLayout`: `<html lang>` follows the site's `navLang` (`jp` as `ja`, `kr` as `ko`), and the new `lang` prop overrides it. Before, every page declared `en`, so screen readers, search engines and AI crawlers were told that a Japanese page is English ([#190](https://github.com/IgniteUI/igniteui-astro-components/pull/190)).
+- `DocsLayout`: `<html lang>` follows the site's `navLang` (`jp` as `ja`, `kr` as `ko`), and the new `lang` prop overrides it. Before, every page declared `en`, so screen readers, search engines and AI crawlers were told that a Japanese page is English. Pagefind picks its search index by the same attribute, so the search of a Japanese site moves from the English index to a Japanese one ([#190](https://github.com/IgniteUI/igniteui-astro-components/pull/190)).
 
 ## 2.0.2
 
