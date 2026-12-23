@@ -52,6 +52,12 @@ export interface Props {
   selectedVersion?: string;
   /** Label rendered before the version selector. Defaults to `'Version'`. */
   versionLabel?: string;
+  /**
+   * The page's language for `<html lang>`, as a BCP 47 tag (`'en'`, `'ja'`, `'ko'`).
+   * Defaults to the site's `navLang` from `virtual:docs-template/site-meta`:
+   * `jp` → `ja`, `kr` → `ko`, anything else → `en`.
+   */
+  lang?: string;
 }
 
 const {
@@ -70,6 +76,7 @@ const {
   versions,
   selectedVersion,
   versionLabel,
+  lang,
 } = Astro.props;
 const resolvedSiteTitle = siteTitleProp ?? siteTitle;
 const licenseType = license === 'commercial' ? 'premium' : license === 'MIT' ? 'opensource' : false;
@@ -90,6 +97,13 @@ const chromeSnapshot =
   navLang !== 'jp' && typeof __IG_CHROME__ !== 'undefined' ? __IG_CHROME__ : null;
 const pageTitle = title ? `${title} | ${resolvedSiteTitle}` : resolvedSiteTitle;
 
+/**
+ * `<html lang>`: the language the page is written in, for screen readers,
+ * browsers, search engines and AI crawlers. The nav languages are not BCP 47 tags.
+ */
+const HTML_LANG_BY_NAV_LANG: Record<string, string> = { en: 'en', jp: 'ja', kr: 'ko' };
+const htmlLang = lang ?? HTML_LANG_BY_NAV_LANG[navLang ?? 'en'] ?? 'en';
+
 type HeadEntry = {
   tag: string;
   attrs?: Record<string, string | boolean | undefined>;
@@ -99,7 +113,7 @@ type HeadEntry = {
 
 <!doctype html>
 <html
-  lang="en"
+  lang={htmlLang}
   data-theme="light"
   data-igd-type="docs"
   style={!showGlobalNav ? '--docs-global-nav-height: 0' : undefined}
