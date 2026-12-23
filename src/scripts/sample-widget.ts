@@ -6,6 +6,7 @@
  * The HTML shell is pre-rendered by Sample.astro (navbar, iframe, loading state).
  * This module handles the dynamic parts:
  *   – Serial iframe loading (one at a time, IntersectionObserver-based)
+ *   – Loading-indicator hand-off for demos that keep booting after `load`
  *   – Code-tab fetching and rendering (Angular JSON or xplat JSON)
  *   – Tab switching via <igc-tabs> / <igc-tab> web components
  *   – Live-editing footer (StackBlitz / CodeSandbox)
@@ -338,6 +339,25 @@ function addCodeTab(igcTabs: HTMLElement, file: SampleFile, useFileName = false)
 
 // ─── Footer / Live Edit Buttons ───────────────────────────────────────────────
 
+/**
+ * The URL that "Open in full screen" opens. A sample opened in its own tab gets
+ * no `igd-sample-theme` message, so the theme picker's selection travels as the
+ * `igd-theme` and `igd-mode` query parameters instead; sample browsers apply
+ * them when they are not in an iframe. Without a theme the URL is unchanged.
+ */
+function getFullscreenHref(iframeSrc: string, theme?: string, mode?: string): string {
+  if (!iframeSrc || !theme) return iframeSrc;
+  try {
+    const url = new URL(iframeSrc, window.location.origin);
+    url.searchParams.set('igd-theme', theme);
+    if (mode) url.searchParams.set('igd-mode', mode);
+    else url.searchParams.delete('igd-mode');
+    return url.href;
+  } catch {
+    return iframeSrc;
+  }
+}
+
 function addFooter(
   widget: HTMLElement,
   iframeSrc: string,
@@ -393,7 +413,9 @@ function addFooter(
     fsBtn.setAttribute('aria-label', 'Open in full screen');
     fsBtn.className = 'igd-full-screen-btn igd-edit-in-btn';
     if (iframeSrc) {
-      fsBtn.setAttribute('href', iframeSrc);
+      const picker = themingBar?.querySelector<HTMLElement>('.igd-theming');
+      const mode = picker?.dataset.resolvedMode || picker?.dataset.mode;
+      fsBtn.setAttribute('href', getFullscreenHref(iframeSrc, picker?.dataset.theme, mode));
       fsBtn.setAttribute('target', '_blank');
     }
     actions.appendChild(fsBtn);
@@ -715,6 +737,14 @@ const FIT_CONTENT_ENABLE_MESSAGE = 'igd-sample-fit';
 let _fitContentMessageBound = false;
 
 /**
+ * The document of each fit-content iframe that has reported its own size.
+ * Keyed by document, not set on the iframe, so that navigating the iframe to
+ * a page that does not report resumes direct measurement. A report that
+ * arrives before the new page's load event is already from the new document.
+ */
+const _reportingDocuments = new WeakMap<HTMLIFrameElement, Document | null>();
+
+/**
  * Apply a measured content size to a fit-content iframe. The size goes on the
  * iframe itself; the container has `height: auto` in fit-content mode, so it
  * grows around the iframe (including any `spacing` padding). Width is only
@@ -785,6 +815,9 @@ function bindFitContentMessages(): void {
       .querySelectorAll<HTMLIFrameElement>('.igd-sample-container[data-fit-content] iframe')
       .forEach((iframe) => {
         if (iframe.contentWindow !== e.source) return;
+        // A demo that reports its own size knows it best. Direct measurement
+        // of this same-origin document stops from here on (see wireFitContent).
+        _reportingDocuments.set(iframe, iframe.contentDocument);
         // Width only matters when the host aligns the iframe
         // horizontally (position → data-justify); otherwise the iframe
         // stays full-width and a reported width is ignored. Resizable
@@ -806,6 +839,12 @@ function bindFitContentMessages(): void {
  * in sync with a ResizeObserver on their <body>. Cross-origin demos can't be
  * read, so they must post their height (see FIT_CONTENT_MESSAGE).
  *
+ * A same-origin demo that also posts its height is sized by its messages
+ * alone. Its page may fill the iframe (`html, body { height: 100% }`), and
+ * then the direct measurement only echoes the iframe height back. Both paths
+ * writing the height race: a stale echo can land after the demo's last
+ * report and leave the iframe cut off.
+ *
  * The `height` prop is only the placeholder/fallback in fit-content mode —
  * once a size is measured/reported, the content dictates it. Measurement uses
  * the html/body offset heights (not the document scrollHeight, which is
@@ -824,6 +863,7 @@ function wireFitContent(iframe: HTMLIFrameElement): void {
       const doc = iframe.contentDocument;
       const body = doc?.body;
       if (!body) return; // cross-origin — rely on postMessage instead
+      if (_reportingDocuments.get(iframe) === doc) return; // the demo reports its own size
       setFitSize(iframe, {
         height: Math.max(doc!.documentElement.offsetHeight, body.offsetHeight, body.scrollHeight),
         width: measureContentWidth(iframe, body),
@@ -890,6 +930,88 @@ function initFitContentIframes(): void {
   document
     .querySelectorAll<HTMLIFrameElement>('.igd-sample-container[data-fit-content] iframe')
     .forEach(wireFitContent);
+}
+
+// ─── Loading hand-off ───────────────────────────────────────────────────────────
+
+/**
+ * Lets a demo that keeps booting after its `load` event (a WebAssembly app, say)
+ * hand its loading indicator over to the widget's, so the reader sees one, not two:
+ *   1. Before `load`: parent.postMessage({ type: 'igd-sample-pending' }, hostOrigin)
+ *   2. If its indicator is still up, the widget answers into the iframe with
+ *      { type: 'igd-sample-pending-ack' } and keeps the indicator up past `load`.
+ *      The demo hides its own indicator only once it gets that answer.
+ *   3. Once rendered: parent.postMessage({ type: 'igd-sample-ready' }, hostOrigin)
+ *      and the widget hides its indicator.
+ *   4. No `ready` within SAMPLE_READY_TIMEOUT_MS of `load`: the widget posts
+ *      { type: 'igd-sample-pending-release' } into the iframe and hides its
+ *      indicator anyway. The demo shows its own again until it renders.
+ * A demo that never posts `pending` loses the indicator on `load`, as before.
+ */
+const SAMPLE_PENDING_MESSAGE = 'igd-sample-pending';
+const SAMPLE_PENDING_ACK_MESSAGE = 'igd-sample-pending-ack';
+const SAMPLE_PENDING_RELEASE_MESSAGE = 'igd-sample-pending-release';
+const SAMPLE_READY_MESSAGE = 'igd-sample-ready';
+
+/** How long after `load` a pending demo has to post `ready` before the indicator goes anyway. */
+const SAMPLE_READY_TIMEOUT_MS = 12_000;
+
+let _handoffMessagesBound = false;
+
+/** End a widget pane's loading state. Safe to call more than once. */
+function finishSampleLoading(iframe: HTMLIFrameElement, samplePane: HTMLElement): void {
+  delete iframe.dataset.samplePending;
+  samplePane.classList.remove('loading');
+  samplePane.removeAttribute('aria-busy');
+  iframe.removeAttribute('aria-hidden');
+}
+
+/**
+ * On a widget iframe's `load`: end the loading state, unless the demo said it is
+ * still booting. Then it ends on the demo's `ready`, or after
+ * SAMPLE_READY_TIMEOUT_MS so the indicator can never stick.
+ */
+function finishSampleLoadingOnLoad(iframe: HTMLIFrameElement, samplePane: HTMLElement): void {
+  if (!iframe.dataset.samplePending) {
+    finishSampleLoading(iframe, samplePane);
+    return;
+  }
+  setTimeout(() => {
+    const demoOrigin = iframe.dataset.samplePending;
+    if (!demoOrigin) return; // `ready` arrived in time
+    console.warn(
+      `[sample-widget] "${iframe.src}" posted '${SAMPLE_PENDING_MESSAGE}' but no '${SAMPLE_READY_MESSAGE}' ` +
+        `within ${SAMPLE_READY_TIMEOUT_MS / 1000}s of loading; hiding the loading indicator anyway.`,
+    );
+    // The demo hid its own indicator for ours; without this it would show an
+    // empty frame until it renders.
+    iframe.contentWindow?.postMessage({ type: SAMPLE_PENDING_RELEASE_MESSAGE }, demoOrigin);
+    finishSampleLoading(iframe, samplePane);
+  }, SAMPLE_READY_TIMEOUT_MS);
+}
+
+function bindHandoffMessages(): void {
+  if (_handoffMessagesBound) return;
+  _handoffMessagesBound = true;
+  window.addEventListener('message', (e: MessageEvent) => {
+    const type = e.data?.type;
+    if (type !== SAMPLE_PENDING_MESSAGE && type !== SAMPLE_READY_MESSAGE) return;
+    // Only a widget's own demo can drive its indicator. `chrome="bare"` has none.
+    const iframe = Array.from(
+      document.querySelectorAll<HTMLIFrameElement>('.igd-code-view .igd-sample-container iframe'),
+    ).find((frame) => frame.contentWindow === e.source);
+    const samplePane = iframe?.closest<HTMLElement>('.igd-sample-container');
+    if (!iframe || !samplePane) return;
+
+    if (type === SAMPLE_READY_MESSAGE) {
+      finishSampleLoading(iframe, samplePane);
+    } else if (samplePane.classList.contains('loading')) {
+      // Too late once the indicator is gone: without the answer, the demo keeps its own.
+      // Holds the demo's origin, for the release should `ready` never come.
+      iframe.dataset.samplePending = e.origin;
+      (e.source as Window).postMessage({ type: SAMPLE_PENDING_ACK_MESSAGE }, e.origin);
+    }
+  });
 }
 
 // ─── Resizable samples ──────────────────────────────────────────────────────────
@@ -965,6 +1087,56 @@ function initResizableSamples(): void {
     .forEach(wireResizable);
 }
 
+// ─── Click forwarding ───────────────────────────────────────────────────────────
+
+/**
+ * Forwards a `pointerdown` or `click` on the container's empty area to a
+ * same-origin demo's `<html>` element.
+ */
+function wireClickForwarding(container: HTMLElement): void {
+  if (container.dataset.clickForwardingWired) return;
+  container.dataset.clickForwardingWired = 'true';
+
+  const forward = (event: MouseEvent): void => {
+    if (event.target !== container) return;
+    const iframe = container.querySelector('iframe');
+    let doc: Document | null = null;
+    try {
+      doc = iframe?.contentDocument ?? null;
+    } catch {
+      // A cross-origin demo cannot be reached.
+    }
+    const win = iframe?.contentWindow as (Window & typeof globalThis) | null | undefined;
+    if (!doc?.documentElement || !win) return;
+
+    const init = {
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+      view: win,
+      button: event.button,
+      buttons: event.buttons,
+    };
+    doc.documentElement.dispatchEvent(
+      event.type === 'pointerdown'
+        ? new win.PointerEvent('pointerdown', {
+            ...init,
+            pointerId: 1,
+            pointerType: 'mouse',
+            isPrimary: true,
+          })
+        : new win.MouseEvent('click', init),
+    );
+  };
+
+  container.addEventListener('pointerdown', forward);
+  container.addEventListener('click', forward);
+}
+
+function initClickForwarding(): void {
+  document.querySelectorAll<HTMLElement>('.igd-sample-container').forEach(wireClickForwarding);
+}
+
 // ─── Entry Point ──────────────────────────────────────────────────────────────
 
 /**
@@ -982,6 +1154,12 @@ export function initSampleWidgets(): void {
 
   // Wire resizable samples so their drag handle / arrow keys work immediately.
   initResizableSamples();
+
+  // Forward clicks on the empty sample area to same-origin demos.
+  initClickForwarding();
+
+  // Listen before any iframe starts loading: a demo's `pending` arrives early.
+  bindHandoffMessages();
 
   // Kick off the Shiki download immediately so it is ready before the user
   // opens a code tab (tabs appear only after an IntersectionObserver fires
@@ -1003,9 +1181,9 @@ export function initSampleWidgets(): void {
     iframe.addEventListener(
       'load',
       () => {
-        samplePane.classList.remove('loading');
-        samplePane.removeAttribute('aria-busy');
-        iframe.removeAttribute('aria-hidden');
+        finishSampleLoadingOnLoad(iframe, samplePane);
+        // The queue moves on at `load` even when the indicator waits for the
+        // demo's `ready` (see SAMPLE_PENDING_MESSAGE).
         iframeLoading = false;
         processIframeQueue();
       },
@@ -1075,10 +1253,17 @@ export function initSampleWidgets(): void {
         const reflectMode = (mode?: string) => {
           if (samplePane) samplePane.dataset.igdMode = mode || '';
         };
+        // Keeps "Open in full screen" on the selection the embedded demo has.
+        const syncFullscreen = (theme?: string, mode?: string) => {
+          widget
+            .querySelector<HTMLElement>('.igd-full-screen-btn')
+            ?.setAttribute('href', getFullscreenHref(iframeSrc, theme, mode));
+        };
         themingBar.addEventListener('igd-theme-change', (e: Event) => {
           const detail = (e as CustomEvent<{ theme: string; mode: string }>).detail;
           postTheme(detail?.theme, detail?.mode);
           reflectMode(detail?.mode);
+          syncFullscreen(detail?.theme, detail?.mode);
         });
         // Send the current (possibly persisted) selection once the sample
         // loads. `resolvedMode` is the widget's `system` selection already
@@ -1088,6 +1273,7 @@ export function initSampleWidgets(): void {
           const mode = themingRoot?.dataset.resolvedMode || themingRoot?.dataset.mode;
           postTheme(themingRoot?.dataset.theme, mode);
           reflectMode(mode);
+          syncFullscreen(themingRoot?.dataset.theme, mode);
         });
       }
 

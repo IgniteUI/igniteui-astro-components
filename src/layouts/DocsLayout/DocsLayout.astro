@@ -1,7 +1,5 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource-variable/jetbrains-mono/wght.css';
-import '@fontsource-variable/jetbrains-mono/wght-italic.css';
 import GlobalNavBar from '../../components/GlobalNavBar/GlobalNavBar.astro';
 import GlobalFooter from '../../components/GlobalFooter/GlobalFooter.astro';
 import DocsSubHeader from '../../components/DocsSubHeader/DocsSubHeader.astro';
@@ -12,6 +10,9 @@ import CopyCode from '../../components/CopyCode/CopyCode.astro';
 import { platform as virtualPlatform } from 'virtual:docs-template/nav-html';
 import { ULTIMATE_UI_PLATFORMS } from '../../platform';
 import { title as siteTitle, headEntries, navLang } from 'virtual:docs-template/site-meta';
+import 'ig-design-system/fonts.css';
+import 'ig-design-system/tokens.css';
+import 'ig-design-system/theme.css';
 import '../../styles/theme.scss';
 import './DocsLayout.scss';
 
@@ -22,6 +23,8 @@ export interface Props {
   description?: string | null;
   keywords?: string | null;
   hasSidebar?: boolean;
+  /** Renders the `toc` slot when `true`. Defaults to `true`. */
+  hasToc?: boolean;
   /** Slug of the current page; used to compute breadcrumbs in DocsBreadcrumb. */
   currentSlug?: string;
   /**
@@ -49,10 +52,6 @@ export interface Props {
   selectedVersion?: string;
   /** Label rendered before the version selector. Defaults to `'Version'`. */
   versionLabel?: string;
-  /** Show a light/dark theme toggle button in the subheader. */
-  showThemeToggle?: boolean;
-  /** `localStorage` key for persisting the theme. Defaults to `'docs-theme'`. */
-  themeStorageKey?: string;
   /**
    * The page's language for `<html lang>`, as a BCP 47 tag (`'en'`, `'ja'`, `'ko'`).
    * Defaults to the site's `navLang` from `virtual:docs-template/site-meta`:
@@ -77,8 +76,6 @@ const {
   versions,
   selectedVersion,
   versionLabel,
-  showThemeToggle,
-  themeStorageKey,
   lang,
 } = Astro.props;
 const resolvedSiteTitle = siteTitleProp ?? siteTitle;
@@ -101,9 +98,8 @@ const chromeSnapshot =
 const pageTitle = title ? `${title} | ${resolvedSiteTitle}` : resolvedSiteTitle;
 
 /**
- * `<html lang>`: the language the page is written in. A Japanese docs build
- * (`navLang: 'jp'`) declared `en` until 1.7.x, which tells Bing, AI crawlers and
- * screen readers that a Japanese page is English.
+ * `<html lang>`: the language the page is written in, for screen readers,
+ * browsers, search engines and AI crawlers. The nav languages are not BCP 47 tags.
  */
 const HTML_LANG_BY_NAV_LANG: Record<string, string> = { en: 'en', jp: 'ja', kr: 'ko' };
 const htmlLang = lang ?? HTML_LANG_BY_NAV_LANG[navLang ?? 'en'] ?? 'en';
@@ -119,6 +115,7 @@ type HeadEntry = {
 <html
   lang={htmlLang}
   data-theme="light"
+  data-igd-type="docs"
   style={!showGlobalNav ? '--docs-global-nav-height: 0' : undefined}
 >
   <head>
@@ -325,17 +322,12 @@ type HeadEntry = {
       <!-- <DocsSubHeader style={ `--docs-global-nav-height: ${ showGlobalNav ? '4.7rem': '0' }` } data-nav-height-wrapper/> -->
       <slot name="subheader">
         <DocsSubHeader
-          pageTitle={title}
-          currentSlug={currentSlug}
-          siteTitle={siteTitleProp}
           packages={packages}
           selectedPackage={selectedPackage}
           packageLabel={packageLabel}
           versions={versions}
           selectedVersion={selectedVersion}
           versionLabel={versionLabel}
-          showThemeToggle={showThemeToggle}
-          themeStorageKey={themeStorageKey}
         />
       </slot>
 

@@ -27,7 +27,11 @@ export const SIDEBAR: SidebarEntry[] = [
     label: 'Layout Components',
     collapsed: false,
     items: [
-      { label: 'Sidebar', slug: 'components/sidebar' },
+      {
+        label: 'Sidebar',
+        slug: 'components/sidebar',
+        badges: [{ text: 'Updated', variant: 'updated' }],
+      },
       // Preview-only section: exercises nesting depth, chevrons and badges so
       // indentation / alignment can be checked in the playground. Labels are
       // deliberately generic — this is a hierarchy demo, not real content.
